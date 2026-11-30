@@ -1,0 +1,187 @@
+import {useCallback, useEffect, useRef, useState} from 'react';
+import {Avatar, Box, CircularProgress, IconButton, Paper, TextField, Typography} from '@mui/material';
+import {Send} from 'lucide-react';
+import MessageService from '../../service/messaging/Messaging.js';
+import {useSelector} from "react-redux";
+import AvatarImg from "../../assets/img/Logo.png";
+import EmptyMegIcon from "../../assets/empty-inbox.png"
+
+const HelpCenterChatWindow = () => {
+    const [messages, setMessages] = useState([]);
+    const [newMessage, setNewMessage] = useState('');
+    const [loadingMessages, setLoadingMessages] = useState(false);
+    const [error, setError] = useState(null);
+    const listRef = useRef(null);
+    const { user: userAllDetails } = useSelector((state) => state.user);
+
+    const fetchMessages = useCallback(async () => {
+        console.log("fetch message function triggered")
+        setLoadingMessages(true);
+        try {
+            const requestBody = {
+                userId: userAllDetails.id||null,
+                chatType: "ADMIN",
+                senderType:"USER",
+                page: 1,
+                limit: 50,
+                // sortBy: "created_datetime",
+                // sortOrder: "desc",
+            };
+
+            const response = await MessageService.getMessages(requestBody);
+            const messagesData = response?.data?.data;
+            console.log("messages fetched successfully:",messagesData)
+            setMessages(messagesData.sort((a, b) => new Date(a.created_datetime) - new Date(b.created_datetime)));
+        } catch (error) {
+            setError("");
+        } finally {
+            setLoadingMessages(false);
+        }
+    }, [userAllDetails?.id]);
+
+    useEffect(() => {
+        fetchMessages();
+    }, [fetchMessages]);
+
+
+
+    const handleSendMessage = async () => {
+        console.log("Send button clicked"); // ✅ Debugging step
+
+
+
+        const adjustedTime = new Date();
+        adjustedTime.setHours(adjustedTime.getHours());
+
+        const tempMessage = {
+            id: Date.now(),
+            userId: userAllDetails.id,
+            sender_type: "USER",
+            message: newMessage,
+            created_datetime: adjustedTime.toISOString(),
+        };
+
+        setMessages((prev) => [...prev, tempMessage]);
+        setNewMessage(''); // ✅ Clears input field after sending
+
+        try {
+            const requestBody = {
+                userId: userAllDetails.id,
+                senderType: "USER",
+                message: newMessage,
+                chatType: "ADMIN",
+            };
+
+            const response = await MessageService.sendMessages(requestBody);
+
+            if (response.data.status === 201) {
+                console.log("Message sent successfully"); // ✅ Debugging step
+                const sentMessage = response.data.data;
+                setMessages((prev) =>
+                    prev.map((msg) => (msg.id === tempMessage.id ? sentMessage : msg))
+                );
+                if (onMessageSent) onMessageSent(sentMessage);
+            }
+
+            handleManualRefresh();
+        } catch (error) {
+            console.error("Error sending message:", error);
+            setMessages((prev) =>
+                prev.map((msg) =>
+                    msg.id === tempMessage.id ? { ...msg, error: true } : msg
+                )
+            );
+        }
+    };
+
+    useEffect(() => {
+        if (listRef.current) {
+            listRef.current.scrollTop = listRef.current.scrollHeight;
+        }
+    }, [messages]);
+
+    const formatTime = (dateString) => {
+        const adjustedDate = new Date(dateString);
+        adjustedDate.setHours(adjustedDate.getHours() ); // Subtract 1 hour
+        return adjustedDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    };
+
+
+
+    return (
+        <Box sx={{ height: '485px', display: 'flex', flexDirection: 'column', overflow: 'auto', p: 2 }}>
+
+                <>
+                    <Box sx={{ borderBottom: 1, borderColor: 'divider',display:"flex",gap:2,alignItems:'center',pb:1 }}>
+                        <Avatar src={AvatarImg} width={50} height={50} />
+                        <Typography variant="subtitle1" fontWeight={500}>Shop Buddy ADMIN</Typography>
+                    </Box>
+
+
+                    <Box sx={{ flex: 1, overflow: 'auto', p: 2, height: '400px' }} ref={listRef}>
+                        {loadingMessages ? (
+                            <Box sx={{ display: 'flex', justifyContent: 'center', mt: 2 }}>
+                                <CircularProgress />
+                            </Box>
+                        ) : error ? (
+                            <Typography color="error" align="center">{error}</Typography>
+                        ) : messages.length > 0 ? (
+                            messages.map((message) => (
+                                <Box
+                                    key={message.id}
+                                    sx={{
+                                        display: 'flex',
+                                        justifyContent: message.sender_type === 'USER' ? 'flex-end' : 'flex-start',
+                                        mb: 2,
+                                    }}
+                                >
+                                    <Paper
+                                        sx={{
+                                            p: 2,
+                                            bgcolor: message.sender_type === 'USER' ? 'primary.main' : 'grey.100',
+                                            color: message.sender_type === 'USER' ? 'white' : 'text.primary',
+                                            maxWidth: '70%',
+                                        }}
+                                    >
+                                        <Typography variant="body1">{message.message}</Typography>
+                                        <Box sx={{ display: 'flex', alignItems: 'center',justifyContent:'end',gap:"2px" }}>
+                                            <Typography variant="caption" sx={{ display: 'block', mt: 0.5, opacity: 0.7 }}>
+                                                {formatTime(message.created_datetime)}
+                                            </Typography>
+                                        </Box>
+                                    </Paper>
+                                    {/* Render ticks if message is from the user */}
+                                </Box>
+                            ))
+                        ) : (
+                            <Box sx={{display:'flex',justifyContent:'center',alignItems:'center',flexDirection:'column'}}>
+                            <img src={EmptyMegIcon} style={{width:'40px'}}/>
+                            <Typography align="center" sx={{ p: 3 }}>No messages found</Typography>
+                            </Box>
+                        )}
+                    </Box>
+
+                    <Box sx={{ p: 2, borderTop: 1, borderColor: 'divider', display: 'flex', gap: 1 }}>
+                        <TextField
+                            fullWidth
+                            value={newMessage}
+                            onChange={(e) => setNewMessage(e.target.value)}
+                            placeholder="Type a message..."
+                            onKeyPress={(e) => e.key === 'Enter' && handleSendMessage()}
+                        />
+                        <IconButton
+                            onClick={handleSendMessage}
+                            disabled={!newMessage.trim()}
+                            color="primary"
+                        >
+                            <Send size={20} />
+                        </IconButton>
+
+                    </Box>
+                </>
+
+        </Box>
+    );
+};
+
+export default HelpCenterChatWindow;

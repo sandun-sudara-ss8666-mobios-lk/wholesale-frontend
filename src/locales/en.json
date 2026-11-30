@@ -1,0 +1,19 @@
+{
+  "producth1": "Producto Encabezado 1",
+  "productBody": "Esta es la descripción del cuerpo del producto 1.",
+  "producth2": "Producto Encabezado 2",
+  "productBody2": "Esta es la descripción del cuerpo del producto 2.",
+  "aboutItem": "About Us",
+
+  "shoppingCart": "MY CART",
+  "selectAll": "Select All",
+  "orderSummary": "Order Summary",
+  "subTotal": "Subtotal",
+  "currency": "LKR",
+  "shippingFee": "Shipping Fee",
+  "tax": "Tax",
+  "savedfee": "Saved",
+  "total": "Total",
+
+  "justForYou": "Just For You"
+}

@@ -1,0 +1,5 @@
+- [x] Isolate same-origin shop storage and test shop switching.
+- [x] Verify implemented public catalog and order contracts.
+- [ ] Exercise discovery and detail through every theme.
+- [ ] Exercise cart, buy-now, conflicts and confirmation.
+- [ ] Run build and two-shop browser purchase scenario.

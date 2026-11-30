@@ -1,0 +1,58 @@
+// Wide screens keep a table; smaller screens present each row as a labeled card.
+export const cartTableSx = {
+  width: '100%',
+  display: { xs: 'block', md: 'table' },
+  minWidth: 0,
+  tableLayout: 'fixed',
+  '& colgroup': { display: { xs: 'none', md: 'table-column-group' } },
+  '& thead': { display: { xs: 'none', md: 'table-header-group' } },
+  '& tbody': { width: '100%', display: { xs: 'block', md: 'table-row-group' } },
+  '& tbody tr': {
+    display: { xs: 'grid', md: 'table-row' },
+    width: '100%',
+    boxSizing: 'border-box',
+    gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+    gap: 1,
+    p: { xs: 1, md: 0 },
+    borderBottom: { xs: '1px solid', md: 'none' },
+    borderColor: 'divider',
+  },
+  '& .MuiTableCell-root': {
+    minWidth: 0,
+    px: { xs: 1, md: 1 },
+    whiteSpace: 'normal',
+    overflowWrap: 'anywhere',
+  },
+  '& th': { overflowWrap: 'normal', wordBreak: 'normal' },
+  '& tbody .MuiTableCell-root:first-of-type': { px: { xs: 1, md: 0.5 } },
+  '& tbody .MuiTableCell-root': {
+    display: { xs: 'block', md: 'table-cell' },
+    width: { xs: 'auto !important', md: 'auto' },
+    borderBottom: { xs: 'none', md: '1px solid' },
+    borderColor: 'divider',
+    textAlign: { xs: 'left', md: 'inherit' },
+  },
+  '& .MuiTypography-root': { whiteSpace: 'normal', overflowWrap: 'anywhere' },
+  '& [data-cart-product], & [data-cart-select]': { gridColumn: '1 / -1' },
+  '& [data-cart-select]': { display: { xs: 'flex !important', md: 'table-cell' }, alignItems: 'center', gap: 1 },
+  '& [data-label]::before': {
+    content: { xs: 'attr(data-label)', md: 'none' },
+    display: 'block',
+    fontSize: 11,
+    fontWeight: 500,
+    opacity: 0.7,
+    mb: 0.5,
+  },
+  '& [data-cart-quantity] > .MuiBox-root': { width: '100%', maxWidth: 112, minWidth: 0, mx: { xs: 0, md: 'auto' } },
+};
+
+export const cartCardGridSx = {
+  display: 'grid',
+  minWidth: 0,
+  gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', md: '36px minmax(0, 1.5fr) minmax(0, 1fr) 100px minmax(0, 1fr) minmax(0, 1.2fr) 40px' },
+  gap: { xs: 1.5, md: 1 },
+  '& > *': { width: 'auto !important', minWidth: 0, overflowWrap: 'anywhere', whiteSpace: 'normal', textAlign: { xs: 'left', md: 'inherit' } },
+  '& [data-cart-product], & [data-cart-select]': { gridColumn: { xs: '1 / -1', md: 'auto' } },
+  '& [data-label]': { flexWrap: 'wrap' },
+  '& [data-label]::before': { flexBasis: '100%', content: { xs: 'attr(data-label)', md: 'none' }, display: 'block', fontSize: 11, fontWeight: 500, opacity: 0.7, mb: 0.5 },
+};
