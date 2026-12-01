@@ -1,4 +1,3 @@
-import { shopStorageKey } from "../utils/storefrontLocation.js";
 import { combineReducers, configureStore } from "@reduxjs/toolkit";
 import { createTransform, persistReducer, persistStore } from "redux-persist";
 import createWebStorage from "redux-persist/lib/storage/createWebStorage";
@@ -56,7 +55,7 @@ const vendorCleanTransform = createTransform(
 );
 
 const persistConfig = {
-  key: shopStorageKey("root"),
+  key: "root",
   storage,
   blacklist: ["search"],
   transforms: [shopRuntimeCacheTransform, vendorCleanTransform],

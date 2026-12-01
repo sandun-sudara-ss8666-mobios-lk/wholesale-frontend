@@ -1,4 +1,3 @@
-import { extractShopSlugFromSubdomain } from "@/utils/storefrontLocation.js";
 import { post } from '@/lib/api/apiManager.js';
 import React, { createContext, useState, useEffect } from "react";
 import calculateTaxAmount from "./taxAmount";
@@ -117,7 +116,7 @@ export const ProductProvider = ({ children }) => {
     };
   };
 
-  const quoteKey = JSON.stringify({ shop_slug: extractShopSlugFromSubdomain(),
+  const quoteKey = JSON.stringify({
     product: selectedProducts.map(item => ({ product_id: item.product?.id || item.product_id, qty: Number(item.quantity || 1), variation_id: item.productAttributeCombination?.id || item.product?.productAttributeCombination?.id || 0 })),
     shipping_method: deliveryType === 'delivery' ? 'DELIVERY' : 'PICK_UP',
   });
@@ -129,7 +128,7 @@ export const ProductProvider = ({ children }) => {
       return;
     }
     setSummary(current => ({ ...current, loading: true, error: null }));
-    post({ path: '/orders/quote', requestBody, auth: false }).then(({ data }) => {
+    post({ path: '/order/quote', requestBody, auth: false }).then(({ data }) => {
       if (!active) return;
       setSummary({ subtotal: Number(data.subtotal), tax: Number(data.tax), shippingCost: Number(data.shipping), processingFee: Number(data.processing_fee), isProcessingFee: Number(data.processing_fee) > 0, discount: Number(data.discount), total: Number(data.total), groups: data.groups, lines: data.lines || [], currency: data.currency, quote_token: data.quote_token, loading: false, error: null });
     }).catch(error => {

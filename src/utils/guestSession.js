@@ -1,20 +1,20 @@
-import { shopStorageKey } from "./storefrontLocation.js";
+const GUEST_TOKEN_KEY = "guest_token";
 
 const isBrowser = () => typeof window !== "undefined";
 
 export const saveGuestToken = (guestToken) => {
   if (!isBrowser() || !guestToken) return;
-  localStorage.setItem(shopStorageKey("guest_token"), guestToken);
+  localStorage.setItem(GUEST_TOKEN_KEY, guestToken);
 };
 
 export const getGuestToken = () => {
   if (!isBrowser()) return null;
-  return localStorage.getItem(shopStorageKey("guest_token"));
+  return localStorage.getItem(GUEST_TOKEN_KEY);
 };
 
 export const clearGuestToken = () => {
   if (!isBrowser()) return;
-  localStorage.removeItem(shopStorageKey("guest_token"));
+  localStorage.removeItem(GUEST_TOKEN_KEY);
 };
 
 export const getGuestId = getGuestToken;

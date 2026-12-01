@@ -28,7 +28,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { useThemeConfig } from "../../context/themeHooks.js";
 import OrderService from "../../service/createOrder/OrderService";
 import { getGuestToken } from "../../utils/guestSession.js";
-import { removeFromGuestCart } from "../../utils/guestCart.js";
+import { clearGuestCart } from "../../utils/guestCart.js";
 import { useCart } from "../../utils/CartProvider.jsx";
 import { useCurrentBankDetails, getVendorBankDetails } from "../../utils/shopUtils.js";
 import BankTransferModal from "./BankTransferModal.jsx";
@@ -169,8 +169,6 @@ export default function PaymentMethod({
       : null;
 
     return {
-      shop_slug: orderfulldataR.shop_slug,
-      quote_token: orderfulldataR.quote_token,
       user_id: shouldUseGuestAccount ? null : orderfulldataR.user_id || loggedInUserId || null,
       guest_token: guestToken,
       is_guest_account: shouldUseGuestAccount,
@@ -179,7 +177,7 @@ export default function PaymentMethod({
       shipping_method: orderfulldataR.shipping_method,
       is_default_address: orderfulldataR.is_default_address,
       payment_method: method,
-      return_url_base: `${window.location.origin}/confirmation`,
+      return_url_base: `${window.location.origin}/${shopSlug}/confirmation`,
       is_address_save: orderfulldataR.is_address_save,
       product: orderfulldataR.product,
       shipping: orderfulldataR.shipping,
@@ -326,7 +324,9 @@ export default function PaymentMethod({
         if (isCartOrder) {
           const orderedProducts = Array.isArray(orderfulldataR?.product) ? orderfulldataR.product : [];
           setBadgeCount((prev) => Math.max(0, prev - orderedProducts.length));
-          orderedProducts.forEach(item => removeFromGuestCart(item.product_id, item.variation_id));
+          if (!userAllDetails?.id) {
+            clearGuestCart();
+          }
           fetchCartDetails(userAllDetails?.id || null, { immediate: true });
         }
 
@@ -387,7 +387,9 @@ export default function PaymentMethod({
       if (isCartOrder) {
         const orderedProducts = Array.isArray(orderfulldataR?.product) ? orderfulldataR.product : [];
         setBadgeCount((prev) => Math.max(0, prev - orderedProducts.length));
-        orderedProducts.forEach(item => removeFromGuestCart(item.product_id, item.variation_id));
+        if (!userAllDetails?.id) {
+          clearGuestCart();
+        }
         fetchCartDetails(userAllDetails?.id || null, { immediate: true });
       }
 
@@ -444,7 +446,9 @@ export default function PaymentMethod({
         if (isCartOrder) {
           const orderedProducts = Array.isArray(orderfulldataR?.product) ? orderfulldataR.product : [];
           setBadgeCount((prev) => Math.max(0, prev - orderedProducts.length));
-          orderedProducts.forEach(item => removeFromGuestCart(item.product_id, item.variation_id));
+          if (!userAllDetails?.id) {
+            clearGuestCart();
+          }
           fetchCartDetails(userAllDetails?.id || null, { immediate: true });
         }
 

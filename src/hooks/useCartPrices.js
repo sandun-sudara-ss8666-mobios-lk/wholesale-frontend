@@ -1,4 +1,3 @@
-import { extractShopSlugFromSubdomain } from "@/utils/storefrontLocation.js";
 import { useCallback, useContext, useEffect, useState } from 'react';
 import { post } from '@/lib/api/apiManager.js';
 import { ProductContext } from '@/utils/ProductProvider.jsx';
@@ -21,15 +20,15 @@ export default function useCartPrices(items) {
     if (!identity.product_id || findCartQuoteLine(summary.lines, item, qty)) return [];
     return [{ ...identity, qty }];
   });
-  const requestKey = JSON.stringify({ shop_slug: extractShopSlugFromSubdomain(), product: missing, currency: shopCurrency });
+  const requestKey = JSON.stringify({ product: missing, currency: shopCurrency });
 
   useEffect(() => {
     if (summary.loading) return;
-    const { product, shop_slug } = JSON.parse(requestKey);
+    const { product } = JSON.parse(requestKey);
     if (!product.length) return;
     let active = true;
     setExtraQuote({ key: requestKey, loading: true });
-    post({ path: '/orders/quote', requestBody: { shop_slug, product, shipping_method: 'PICK_UP' }, auth: false })
+    post({ path: '/order/quote', requestBody: { product, shipping_method: 'PICK_UP' }, auth: false })
       .then(({ data }) => {
         if (active) setExtraQuote({ key: requestKey, lines: data.lines || [], currency: data.currency, loading: false });
       })

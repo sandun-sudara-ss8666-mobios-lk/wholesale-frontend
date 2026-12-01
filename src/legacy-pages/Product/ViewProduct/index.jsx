@@ -69,7 +69,6 @@ const useViewProductController = () => {
     const accessToken = user?.access_token;
     const token = store.getState()?.user?.user?.access_token;
     const renderCount = useRef(0);
-    const [detailError, setDetailError] = useState("");
     const [product, setProduct] = useState([]);
     const [productCategory, setProductCategory] = useState([]);
     const [reviews, setReviews] = useState([]);
@@ -148,8 +147,6 @@ const useViewProductController = () => {
 
     const fetchProductData = useCallback(async () => {
         try {
-            setDetailError("");
-            setProduct([]);
             setLoading(true);
             const productResponse = await ProductsService.getProduct({
                 product_id: productId,
@@ -162,12 +159,12 @@ const useViewProductController = () => {
                 return productResponse.data;
             }
         } catch (err) {
-            setDetailError(err.message);
+            console.error("Failed to fetch product:", err);
         } finally {
             setLoading(false);
         }
         return null;
-    }, [productId, shopSlug, userAllDetails?.id]);
+    }, [productId, userAllDetails?.id]);
 
     const fetchProductCategoryData = useCallback(async (vendorId) => {
         try {
@@ -508,7 +505,6 @@ const useViewProductController = () => {
     }, []);
 
     return {
-        detailError,
         product: displayProduct,
         productSlug,
         productId,
@@ -555,8 +551,6 @@ const ViewProduct = (props) => {
     const SelectedComponent = components[templateName] || components.default;
     const controllerProps = useViewProductController();
 
-    if (controllerProps.detailError) return <p role="alert">{controllerProps.detailError} <a href="/">Return to shop</a></p>;
-    if (String(controllerProps.product?.id) !== String(controllerProps.productId)) return <p role="status">Loading product…</p>;
     return SelectedComponent ? (
         <ProductDetailProvider value={controllerProps}>
             <SelectedComponent {...props} {...controllerProps} />

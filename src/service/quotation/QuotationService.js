@@ -1,4 +1,3 @@
-import { listProducts } from "../product/storefrontCatalog.js";
 import axios from "axios";
 import { post } from "@/lib/api/apiManager.js";
 
@@ -12,7 +11,42 @@ const apiClient = axios.create({
 
 // Service Class for Product Operations
 class QuotationService {
-  static getProductsList = listProducts;
+  static async getProductsList({
+    name = null,
+    brand_id = null,
+    shop_id = null,
+    product_type_id = null,
+    category_id = null,
+    vendor_id = null,
+    type = null,
+    page = null,
+    limit = null,
+  }) {
+    const requestBody = {};
+
+    if (name !== null) requestBody.name = name;
+    if (brand_id !== null) requestBody.brand_id = brand_id;
+    if (shop_id !== null) requestBody.shop_id = shop_id;
+    if (product_type_id !== null) requestBody.product_type_id = product_type_id;
+    if (category_id !== null) requestBody.category_id = category_id;
+    if (vendor_id !== null) requestBody.vendor_id = vendor_id;
+    if (type !== null) requestBody.type = type;
+    if (page !== null) requestBody.page = page;
+    if (limit !== null) requestBody.limit = limit;
+    try {
+      const response = await post({
+        post: "products/list",
+        requestBody: requestBody,
+      });
+      return response.data;
+    } catch (error) {
+      console.error(
+        "Error fetching product list:",
+        error.response || error.message || error
+      );
+      throw error;
+    }
+  }
 
   static async addProductToCart({
     user_id = null,

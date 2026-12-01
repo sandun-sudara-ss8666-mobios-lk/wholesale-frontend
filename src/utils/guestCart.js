@@ -1,4 +1,4 @@
-import { shopStorageKey } from "./storefrontLocation.js";
+const GUEST_CART_KEY = "guest_cart";
 
 const isBrowser = () => typeof window !== "undefined";
 
@@ -87,7 +87,7 @@ export const isItemEligibleForDeliveryType = (item, type) => {
 export const getGuestCart = () => {
   if (!isBrowser()) return [];
   try {
-    const raw = localStorage.getItem(shopStorageKey("guest_cart"));
+    const raw = localStorage.getItem(GUEST_CART_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
@@ -168,7 +168,7 @@ export const saveGuestCart = (cartItems) => {
   if (!isBrowser()) return;
   try {
     const safeCart = Array.isArray(cartItems) ? cartItems : [];
-    localStorage.setItem(shopStorageKey("guest_cart"), JSON.stringify(safeCart));
+    localStorage.setItem(GUEST_CART_KEY, JSON.stringify(safeCart));
     window.dispatchEvent(new Event("cart-updated"));
   } catch (err) {
     console.error("Failed to save guest cart to localStorage:", err);
@@ -178,7 +178,7 @@ export const saveGuestCart = (cartItems) => {
 export const clearGuestCart = () => {
   if (!isBrowser()) return;
   try {
-    localStorage.removeItem(shopStorageKey("guest_cart"));
+    localStorage.removeItem(GUEST_CART_KEY);
     window.dispatchEvent(new Event("cart-updated"));
   } catch (err) {
     console.error("Failed to clear guest cart from localStorage:", err);

@@ -286,14 +286,14 @@ function OrderSummaryCard({ formRef, deliveryOption, checkoutData, isFromViewCar
   }, [product]);
 
   const quoteShippingMethod = ['pick up', 'pickup'].includes(deliveryOption) || ['pick up', 'pickup'].includes(orderData?.deliveryType) ? 'PICK_UP' : 'DELIVERY';
-  const quoteRequestKey = JSON.stringify({ shop_slug: shopSlug, product, shipping_method: quoteShippingMethod, offer_code: appliedOffer?.code || null });
+  const quoteRequestKey = JSON.stringify({ product, shipping_method: quoteShippingMethod, offer_code: appliedOffer?.code || null });
   useEffect(() => {
     let active = true;
     setServerQuote(null);
     setQuoteError('');
     const input = JSON.parse(quoteRequestKey);
-    if (!input.shop_slug || !input.product?.length) return;
-    post({ path: '/orders/quote', requestBody: input, auth: false })
+    if (!input.product?.length) return;
+    post({ path: '/order/quote', requestBody: input, auth: false })
       .then(response => { if (active) setServerQuote(response.data); })
       .catch(error => { if (active) setQuoteError(error.message || 'Unable to calculate checkout.'); });
     return () => { active = false; };
@@ -890,7 +890,6 @@ function OrderSummaryCard({ formRef, deliveryOption, checkoutData, isFromViewCar
             const shippingMethod = quoteShippingMethod;
 
             const orderDetails = {
-              shop_slug: shopSlug,
               quote_token: serverQuote.quote_token,
               user_id: shouldUseGuestAccount ? null : checkedUserId || null,
               guest_token: shouldUseGuestAccount ? guestToken : null,
@@ -973,7 +972,7 @@ function OrderSummaryCard({ formRef, deliveryOption, checkoutData, isFromViewCar
             Toast.fire({
               icon: "error",
               title:
-                error.response?.data?.message || error.message ||
+                error.response?.data?.message ||
                 "Create Order failed. Please try again.",
             });
           }

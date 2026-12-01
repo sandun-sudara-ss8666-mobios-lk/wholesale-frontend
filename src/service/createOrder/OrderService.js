@@ -78,7 +78,6 @@ class OrderService {
 
 
   static async pushOrderDetails({
-    shop_slug,
     quote_token = null,
     offer_code = null,
     is_default_address = null,
@@ -103,7 +102,6 @@ class OrderService {
   }) {
     // Create the request body
     const requestBody = {};
-    requestBody.shop_slug = shop_slug;
     if (quote_token) requestBody.quote_token = quote_token;
     if (offer_code) requestBody.offer_code = offer_code;
 
@@ -131,7 +129,7 @@ class OrderService {
       const shouldUseGuestAuth =
         isTruthyFlag(is_guest_account) || (!user_id && !hasStoredAccessToken() && Boolean(guestToken));
       const response = await post({
-        path: "/orders/create",
+        path: "/order/create",
         requestBody,
         auth: true,
         authToken: shouldUseGuestAuth ? guestToken : null,
