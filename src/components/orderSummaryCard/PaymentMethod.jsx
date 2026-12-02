@@ -169,6 +169,8 @@ export default function PaymentMethod({
       : null;
 
     return {
+      quote_token: orderfulldataR.quote_token,
+      offer_code: orderfulldataR.offer_code,
       user_id: shouldUseGuestAccount ? null : orderfulldataR.user_id || loggedInUserId || null,
       guest_token: guestToken,
       is_guest_account: shouldUseGuestAccount,
