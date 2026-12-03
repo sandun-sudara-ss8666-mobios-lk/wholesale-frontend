@@ -93,6 +93,10 @@ const CategorySection = ({title, limit = 12}) => {
                                         component="img"
                                         src={resolveMediaUrl(category.icon, "category")}
                                         alt={category.name}
+                                        onError={(e) => {
+                                            e.currentTarget.onerror = null;
+                                            e.currentTarget.style.display = "none";
+                                        }}
                                         sx={{width: 38, height: 38, objectFit: "contain"}}
                                     />
                                 )}

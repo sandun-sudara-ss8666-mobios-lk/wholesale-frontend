@@ -30,8 +30,7 @@ import {
 import Swal from "sweetalert2";
 
 import ProductsService from "../../../../service/product/ProductsService.js";
-import ProductImage from "../../../../assets/img/productImg/product1.jpeg";
-import productFallbackImg from "../../../../assets/img/ShopBuddyProduct.png";
+import { DEFAULT_PRODUCT_IMAGE as productFallbackImg, handleImageError as applyMediaFallback } from "../../../../utils/mediaUtils.js";
 import useFormatPrice from "@/hooks/useShopCurrency.js";
 import { setCheckoutData } from "../../../../features/checkoutSlice.js";
 import { clearBuyNowData } from "../../../../features/buyNowSlice.js";
@@ -216,10 +215,10 @@ const ViewCartMinimalist = (props) => {
         const product = item?.product;
 
         const candidate = variation?.image || product?.thumbnail || product?.image;
-        if (!candidate) return productFallbackImg || ProductImage;
+        if (!candidate) return productFallbackImg;
 
         const resolved = resolveMediaUrl(candidate, "brand");
-        return resolved || productFallbackImg || ProductImage;
+        return resolved || productFallbackImg;
     };
 
     const fetchCartDetails = async () => {
@@ -898,10 +897,7 @@ const ViewCartMinimalist = (props) => {
                                                         component="img"
                                                         src={productImgUrl}
                                                         alt={product?.name || "Product"}
-                                                        onError={(e) => {
-                                                            e.currentTarget.onerror = null;
-                                                            e.currentTarget.src = productFallbackImg || ProductImage;
-                                                        }}
+                                                        onError={applyMediaFallback(productFallbackImg)}
                                                         sx={{
                                                             maxWidth: "100%",
                                                             maxHeight: "100%",

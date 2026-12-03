@@ -15,7 +15,7 @@ import { Heart } from "lucide-react";
 import { useTheme } from "@mui/material/styles";
 import { useThemeConfig } from "../../context/themeHooks.js";
 import useFormatPrice from "@/hooks/useShopCurrency.js";
-import productImgPlaceholder from "../../assets/img/ShopBuddyProduct.png";
+import { DEFAULT_PRODUCT_IMAGE as productImgPlaceholder, handleImageError as applyMediaFallback } from "../../utils/mediaUtils.js";
 import calculateDiscount from "../../utils/discountAmount.js";
 import ProductsService from "../../service/product/ProductsService.js";
 import Swal from "sweetalert2";
@@ -131,9 +131,7 @@ function QuickViewModal({
     ),
   ].filter(Boolean);
 
-  const handleImageError = (e) => {
-    e.target.src = productImgPlaceholder;
-  };
+  const handleImageError = applyMediaFallback(productImgPlaceholder);
 
   const handleThumbnailClick = (image) => {
     setMainImage(image);

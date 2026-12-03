@@ -38,8 +38,8 @@ import { useDispatch, useSelector } from "react-redux";
 import Swal from "sweetalert2";
 
 import ProductsService from "../../../../service/product/ProductsService.js";
-import ProductImage from "../../../../assets/img/productImg/product1.jpeg";
 import emptyCart from "../../../../assets/empty-cart.png";
+import { DEFAULT_PRODUCT_IMAGE, handleImageError } from "@/utils/mediaUtils.js";
 import useFormatPrice from "@/hooks/useShopCurrency.js";
 import { setCheckoutData } from "../../../../features/checkoutSlice.js";
 import { clearBuyNowData } from "../../../../features/buyNowSlice.js";
@@ -783,7 +783,7 @@ const ViewCartClassic = () => {
                       const productImgUrl = resolveMediaUrl(
                         variation?.image || product?.thumbnail || product?.imageSrc || product?.image,
                         "brand"
-                      ) || ProductImage;
+                      ) || DEFAULT_PRODUCT_IMAGE;
 
                       const skuValue =
                         product?.sku ||
@@ -821,10 +821,7 @@ const ViewCartClassic = () => {
                                   component="img"
                                   src={productImgUrl}
                                   alt={product?.name || "Product"}
-                                  onError={(e) => {
-                                    e.currentTarget.onerror = null;
-                                    e.currentTarget.src = ProductImage;
-                                  }}
+                                  onError={handleImageError(DEFAULT_PRODUCT_IMAGE)}
                                   sx={{
                                     width: 56,
                                     height: 56,

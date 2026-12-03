@@ -114,6 +114,10 @@ const FeatureContainerModern = ({ features = [] }) => {
                       component="img"
                       src={customIconSrc}
                       alt={feat.title}
+                      onError={(e) => {
+                        e.currentTarget.onerror = null;
+                        e.currentTarget.style.display = "none";
+                      }}
                       sx={{ width: { xs: 28, md: 24, lg: 28 }, height: { xs: 28, md: 24, lg: 28 }, objectFit: "contain" }}
                     />
                   ) : (

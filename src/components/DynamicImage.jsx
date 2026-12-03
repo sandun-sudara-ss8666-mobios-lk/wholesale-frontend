@@ -2,28 +2,30 @@
 
 import { useEffect, useState } from "react"
 import { Box } from "@mui/material"
+import { DEFAULT_LOGO_IMAGE, toImageSrc } from "../utils/mediaUtils.js"
 
-const DEFAULT_FALLBACK_SRC = "/Logo.png"
-
-const DynamicImage = ({ src, alt, sx = {}, fallbackSrc = DEFAULT_FALLBACK_SRC, onError, ...props }) => {
-  const [imageSrc, setImageSrc] = useState(src || fallbackSrc)
-  const [hasError, setHasError] = useState(false)
+const DynamicImage = ({ src, alt, sx = {}, fallbackSrc = DEFAULT_LOGO_IMAGE, onError, ...props }) => {
+  const normalizedSrc = toImageSrc(src)
+  const normalizedFallback = toImageSrc(fallbackSrc, DEFAULT_LOGO_IMAGE)
+  const [imageSrc, setImageSrc] = useState(normalizedSrc || normalizedFallback)
+  const [fallbackFailed, setFallbackFailed] = useState(false)
 
   useEffect(() => {
-    setImageSrc(src || fallbackSrc)
-    setHasError(false)
-  }, [src, fallbackSrc])
+    setImageSrc(normalizedSrc || normalizedFallback)
+    setFallbackFailed(false)
+  }, [normalizedSrc, normalizedFallback])
 
   const handleError = (event) => {
     onError?.(event)
 
-    if (!hasError && fallbackSrc && imageSrc !== fallbackSrc) {
-      setHasError(true)
-      setImageSrc(fallbackSrc)
+    if (normalizedFallback && imageSrc !== normalizedFallback) {
+      setImageSrc(normalizedFallback)
+      return
     }
+    setFallbackFailed(true)
   }
 
-  if (!imageSrc) return null
+  if (!imageSrc || fallbackFailed) return null
 
   return <Box component="img" src={imageSrc} alt={alt} onError={handleError} sx={sx} {...props} />
 }

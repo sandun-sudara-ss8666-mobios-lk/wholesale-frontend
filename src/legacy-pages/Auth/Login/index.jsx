@@ -22,7 +22,7 @@ import DynamicImage from "../../../components/DynamicImage.jsx";
 import CaptchaComponent from "../components/Captcha.jsx";
 import {getTemplateLogoSettings, resolveTemplateId} from "../../../utils/templateApiUtils.js";
 import {resolveLogoSettingsSrc} from "../../../utils/templateLogoUtils.js";
-import {resolveMediaUrl} from "../../../utils/mediaUtils.js";
+import {resolveMediaUrl, toImageSrc} from "../../../utils/mediaUtils.js";
 import {buildTypographySxFromSettings} from "../../../utils/typographySettings.js";
 import {clearGuestToken} from "../../../utils/guestSession.js";
 
@@ -207,7 +207,7 @@ const Login = () => {
         if (heroComponent?.props?.image) {
             return resolveMediaUrl(heroComponent.props.image, "hero");
         }
-        return loginImage;
+        return toImageSrc(loginImage);
     }, [heroComponent]);
 
     // ---------------- TEMPLATE FETCH ----------------

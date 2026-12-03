@@ -4,6 +4,7 @@ import { Box, Button, Card, IconButton, Typography } from "@mui/material";
 import { Visibility, VisibilityOff } from "@mui/icons-material";
 
 import Captchar from "../../../Login/Captcha.jsx";
+import { DEFAULT_LOGO_IMAGE, handleImageError } from "../../../../utils/mediaUtils.js";
 
 const AuthCard = ({ primaryColor, children }) => (
     <Card
@@ -163,6 +164,7 @@ const SignUpBlack = ({
                             component="img"
                             src={brandLogoSrc}
                             alt={brandName || "Logo"}
+                            onError={handleImageError(DEFAULT_LOGO_IMAGE)}
                             sx={{
                                 width: `${logoSize || 32}px`,
                                 height: `${logoSize || 32}px`,

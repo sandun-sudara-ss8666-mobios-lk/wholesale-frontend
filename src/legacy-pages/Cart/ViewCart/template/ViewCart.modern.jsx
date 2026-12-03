@@ -47,7 +47,7 @@ import ProductsService from "../../../../service/product/ProductsService.js";
 import ProductImage from "../../../../assets/img/productImg/product1.jpeg";
 import emptyCart from "../../../../assets/empty-cart.png";
 import useFormatPrice from "@/hooks/useShopCurrency.js";
-import { resolveMediaUrl } from "@/utils/mediaUtils.js";
+import { DEFAULT_PRODUCT_IMAGE, handleImageError, resolveMediaUrl, toImageSrc } from "@/utils/mediaUtils.js";
 import { isItemEligibleForDeliveryType } from "../../../../utils/guestCart.js";
 import { setCheckoutData } from "../../../../features/checkoutSlice.js";
 import { clearBuyNowData } from "../../../../features/buyNowSlice.js";
@@ -617,7 +617,7 @@ const ViewCartModern = () => {
                     >
                         <Box
                             component="img"
-                            src={emptyCart}
+                            src={toImageSrc(emptyCart)}
                             alt="Empty Cart"
                             sx={{ width: 180, maxWidth: "100%", opacity: 0.85, mb: 3 }}
                         />
@@ -734,7 +734,7 @@ const ViewCartModern = () => {
                                                 resolveMediaUrl(
                                                     variation?.image || product?.thumbnail || product?.imageSrc || product?.image,
                                                     "brand"
-                                                ) || ProductImage;
+                                                ) || DEFAULT_PRODUCT_IMAGE;
 
                                             return (
                                                 <TableRow
@@ -763,6 +763,7 @@ const ViewCartModern = () => {
                                                                 component="img"
                                                                 src={thumbnailSrc}
                                                                 alt={product?.name || "Product"}
+                                                                onError={handleImageError(DEFAULT_PRODUCT_IMAGE)}
                                                                 sx={{
                                                                     width: 60,
                                                                     height: 60,

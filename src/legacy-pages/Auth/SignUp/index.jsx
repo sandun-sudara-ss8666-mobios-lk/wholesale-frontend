@@ -22,7 +22,7 @@ import Captchar from "../../Login/Captcha";
 import LoginTemplateService from "../../../service/mainServices/shopThemes";
 import { getTemplateLogoSettings, resolveTemplateId } from "../../../utils/templateApiUtils.js";
 import { resolveLogoSettingsSrc } from "../../../utils/templateLogoUtils.js";
-import { resolveMediaUrl } from "../../../utils/mediaUtils.js";
+import { resolveMediaUrl, toImageSrc } from "../../../utils/mediaUtils.js";
 import { buildTypographySxFromSettings } from "../../../utils/typographySettings.js";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 
@@ -325,7 +325,7 @@ const SignUp = () => {
         if (heroComponent?.props?.image) {
             return resolveMediaUrl(heroComponent.props.image, "hero");
         }
-        return SignUpImage;
+        return toImageSrc(SignUpImage);
     }, [heroComponent]);
 
     const getFieldTemplate = useCallback((name) => inputsByName[name] || defaultTemplateData.find((template) => template?.props?.name === name), [inputsByName]);

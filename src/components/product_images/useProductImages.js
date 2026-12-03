@@ -4,7 +4,7 @@ import { useNavigate } from "@/lib/router";
 import Swal from "sweetalert2";
 import ProductsService from "../../service/product/ProductsService.js";
 import { setOrderData } from "../../features/buyNowSlice.js";
-import productImg from "../../assets/img/ShopBuddyProduct.png";
+import { DEFAULT_PRODUCT_IMAGE, handleImageError as applyMediaFallback } from "../../utils/mediaUtils.js";
 import calculateDiscountedPrice from "../../utils/discount.js";
 import { useCurrentShopSlug } from "../../utils/shopUtils.js";
 
@@ -69,7 +69,7 @@ export default function useProductImages(props) {
     const [currentCombinationStock, setCurrentCombinationStock] = useState(
         Math.max(0, Number(currentStock) || 0)
     );
-    const [mainImage, setMainImage] = useState(image || productImg);
+    const [mainImage, setMainImage] = useState(image || DEFAULT_PRODUCT_IMAGE);
     const [currentCombinationPrice, setCurrentCombinationPrice] = useState(unitPrice);
     const [isFavorite, setIsFavorite] = useState(Boolean(isWishlist));
     const [isLoading, setIsLoading] = useState(false);
@@ -89,7 +89,7 @@ export default function useProductImages(props) {
     ];
 
     const thumbnailImages = [
-        image || productImg,
+        image || DEFAULT_PRODUCT_IMAGE,
         ...(video_url
             ? [
                   {
@@ -119,11 +119,7 @@ export default function useProductImages(props) {
         return combinations.find((comb) => comb.image === imageFilename);
     };
 
-    const handleImageError = (e) => {
-        if (e?.target) {
-            e.target.src = productImg;
-        }
-    };
+    const handleImageError = applyMediaFallback(DEFAULT_PRODUCT_IMAGE);
 
     const handleAttributeSelect = (attrName, value) => {
         setQuantity(1);

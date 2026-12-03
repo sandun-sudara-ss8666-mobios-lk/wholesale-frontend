@@ -47,7 +47,7 @@ import useProductImages, {
     getYouTubeEmbedUrl,
     isYouTubeUrl,
 } from "../../../../components/product_images/useProductImages.js";
-import productFallbackImg from "../../../../assets/img/ShopBuddyProduct.png";
+import { DEFAULT_PRODUCT_IMAGE as productFallbackImg } from "../../../../utils/mediaUtils.js";
 
 const productTabs = ["Description", "Customer Reviews", "Specifications"];
 
@@ -224,33 +224,8 @@ const ViewProductModern = ({
                         p: { xs: 2.5, md: 4 },
                     }}
                 >
-                    {/* Top Status & Wishlist Bar */}
-                    <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 3 }}>
-                        <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap" }}>
-                            <Chip
-                                label="Template 04 · Modern View"
-                                size="small"
-                                sx={{
-                                    background: alpha(primaryColor, 0.1),
-                                    color: primaryColor,
-                                    fontWeight: 800,
-                                    fontSize: "0.72rem",
-                                    borderRadius: "8px",
-                                }}
-                            />
-                            <Chip
-                                label={isInStock ? `In Stock (${effectiveStock} items)` : "Out of Stock"}
-                                size="small"
-                                sx={{
-                                    background: isInStock ? "#ECFDF5" : "#FEF2F2",
-                                    color: isInStock ? "#059669" : "#EF4444",
-                                    fontWeight: 700,
-                                    fontSize: "0.72rem",
-                                    borderRadius: "8px",
-                                }}
-                            />
-                        </Box>
-
+                    {/* Top Wishlist Bar */}
+                    <Box sx={{ display: "flex", justifyContent: "flex-end", alignItems: "center", mb: 2 }}>
                         <IconButton
                             onClick={handleFavoriteClick}
                             sx={{
@@ -366,6 +341,7 @@ const ViewProductModern = ({
                                                     component="img"
                                                     src={thumb}
                                                     alt={`Thumbnail ${index + 1}`}
+                                                    onError={handleImageError}
                                                     sx={{ width: "100%", height: "100%", objectFit: "contain" }}
                                                 />
                                             </Box>
@@ -406,12 +382,25 @@ const ViewProductModern = ({
                                     {product?.name}
                                 </Typography>
 
-                                {/* Ratings & Reviews */}
-                                <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 2 }}>
-                                    <Rating value={ratingValue} precision={0.1} readOnly size="small" sx={{ color: "#F59E0B" }} />
-                                    <Typography variant="caption" sx={{ fontWeight: 700, color: "#334155", fontSize: "0.82rem" }}>
-                                        {ratingValue.toFixed(1)} ({reviewsCount} reviews)
-                                    </Typography>
+                                {/* Ratings & Reviews + Stock Status */}
+                                <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, flexWrap: "wrap", mb: 2 }}>
+                                    <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                                        <Rating value={ratingValue} precision={0.1} readOnly size="small" sx={{ color: "#F59E0B" }} />
+                                        <Typography variant="caption" sx={{ fontWeight: 700, color: "#334155", fontSize: "0.82rem" }}>
+                                            {ratingValue.toFixed(1)} ({reviewsCount} reviews)
+                                        </Typography>
+                                    </Box>
+                                    <Chip
+                                        label={isInStock ? `In Stock (${effectiveStock} items)` : "Out of Stock"}
+                                        size="small"
+                                        sx={{
+                                            background: isInStock ? "#ECFDF5" : "#FEF2F2",
+                                            color: isInStock ? "#059669" : "#EF4444",
+                                            fontWeight: 700,
+                                            fontSize: "0.72rem",
+                                            borderRadius: "8px",
+                                        }}
+                                    />
                                 </Box>
 
                                 {/* Price Box */}

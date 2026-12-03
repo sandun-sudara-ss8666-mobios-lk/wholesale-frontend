@@ -115,6 +115,10 @@ const FeatureContainerClassic = ({ features = [] }) => {
                                         <img
                                             src={feature.iconSrc}
                                             alt={feature.title}
+                                            onError={(e) => {
+                                                e.currentTarget.onerror = null;
+                                                e.currentTarget.style.display = "none";
+                                            }}
                                             style={{ width: 28, height: 28, objectFit: "contain" }}
                                         />
                                     ) : (

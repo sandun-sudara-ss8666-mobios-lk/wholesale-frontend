@@ -3,11 +3,13 @@ import { useEffect, useMemo, useState } from "react";
 import PropTypes from "prop-types";
 import { useThemeConfig } from "../../../context/themeHooks.js";
 import { Box, Skeleton } from "@mui/material";
+import { DEFAULT_BANNER_IMAGE, handleImageError, toImageSrc } from "../../../utils/mediaUtils.js";
 
 const normalizeImage = (image) => {
-    if (typeof image === "string") return { src: image };
+    const directSrc = toImageSrc(image);
+    if (directSrc) return { src: directSrc };
 
-    const src = (
+    const src = toImageSrc(
         image?.img ??
         image?.src ??
         image?.url ??
@@ -21,10 +23,10 @@ const normalizeImage = (image) => {
 
 const HeroDefault = ({ title, subTitle, subtitle, bannerImages = [], bannerSetting, loading }) => {
     const resolvedSubTitle = subTitle ?? subtitle;
-    const normalizedImages = useMemo(
-        () => bannerImages.map(normalizeImage).filter(Boolean),
-        [bannerImages]
-    );
+    const normalizedImages = useMemo(() => {
+        const list = bannerImages.map(normalizeImage).filter(Boolean);
+        return list.length > 0 ? list : [{ src: DEFAULT_BANNER_IMAGE, alt: "Store Banner" }];
+    }, [bannerImages]);
 
     const [currentSlide, setCurrentSlide] = useState(0);
     const [totalSlides, setTotalSlides] = useState(0);
@@ -178,7 +180,10 @@ const ImageWithSkeleton = (props) => {
                 src={image.src}
                 alt={image.alt ?? "Hero banner"}
                 onLoad={() => setLoaded(true)}
-                onError={() => setLoaded(true)}
+                onError={(e) => {
+                    setLoaded(true);
+                    handleImageError(DEFAULT_BANNER_IMAGE)(e);
+                }}
                 sx={{
                     width: "100%",
                     height: bannerHeight !== "auto" ? bannerHeight : image.height ? `${image.height}px` : "auto",

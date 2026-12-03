@@ -38,6 +38,8 @@ import { Link, useLocation, useNavigate } from "@/lib/router";
 import { TemplateHeaderProps } from "../header.type.js";
 import ProfilePopUp from "../../../popup2/profilePopup.jsx";
 import Categories from "../../../categories/Categories.jsx";
+import DynamicImage from "../../../DynamicImage.jsx";
+import { DEFAULT_LOGO_IMAGE } from "../../../../utils/mediaUtils.js";
 
 const isNavItemActive = (targetTo, currentPath, shopSlug) => {
   if (!targetTo || !currentPath) return false;
@@ -253,10 +255,11 @@ const HeaderModern = ({
                   flexShrink: 0,
                 }}
               >
-                <img
-                  src={logoSrc || "/Logo.png"}
+                <DynamicImage
+                  src={logoSrc || DEFAULT_LOGO_IMAGE}
+                  fallbackSrc={DEFAULT_LOGO_IMAGE}
                   alt={showLogoText ? logoText : "Logo"}
-                  style={{
+                  sx={{
                     width: "100%",
                     height: "100%",
                     objectFit: "contain",
@@ -825,9 +828,9 @@ const HeaderModern = ({
       >
         <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 3 }}>
           <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
-            <Box
-              component="img"
-              src={logoSrc || "/Logo.png"}
+            <DynamicImage
+              src={logoSrc || DEFAULT_LOGO_IMAGE}
+              fallbackSrc={DEFAULT_LOGO_IMAGE}
               alt={showLogoText ? logoText : "Logo"}
               sx={{ width: 36, height: 36, objectFit: "contain", borderRadius: logoRadius || themeConfig?.logoRadius || undefined }}
             />

@@ -2,19 +2,21 @@ import { useEffect, useMemo, useState } from "react";
 import { HeroTemplateProps } from "../hero.type.js";
 import { alpha, Box, Container, Skeleton } from "@mui/material";
 import { useThemeConfig } from "../../../context/themeHooks.js";
-import defaultModernBanner from "../../../assets/BannerBiz.png";
+import { DEFAULT_BANNER_IMAGE, handleImageError, toImageSrc } from "../../../utils/mediaUtils.js";
 
 const normalizeImage = (image) => {
   if (!image) return null;
-  if (typeof image === "string") return { src: image, alt: "Hero Banner" };
+  const directSrc = toImageSrc(image);
+  if (directSrc) return { src: directSrc, alt: "Hero Banner" };
 
-  const src =
+  const src = toImageSrc(
     image?.img ??
     image?.src ??
     image?.url ??
     image?.image ??
     image?.banner_image ??
-    null;
+    null
+  );
 
   if (!src) return null;
 
@@ -72,7 +74,7 @@ const HeroModern = ({
     if (list.length > 0) return list;
     return [
       {
-        src: defaultModernBanner,
+        src: DEFAULT_BANNER_IMAGE,
         alt: "Modern Storefront Banner",
         title: title || "ELEGANCE & TIMELESS LUXURY",
         subtitle:
@@ -164,10 +166,7 @@ const HeroModern = ({
                 component="img"
                 src={banner.src}
                 alt={banner.alt || "Banner image"}
-                onError={(e) => {
-                  e.currentTarget.onerror = null;
-                  e.currentTarget.src = defaultModernBanner;
-                }}
+                onError={handleImageError(DEFAULT_BANNER_IMAGE)}
                 sx={{
                   width: "100%",
                   height: "100%",

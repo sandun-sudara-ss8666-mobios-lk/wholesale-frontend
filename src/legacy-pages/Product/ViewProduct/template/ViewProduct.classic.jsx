@@ -40,7 +40,7 @@ import useProductImages, {
     getYouTubeEmbedUrl,
     isYouTubeUrl,
 } from "../../../../components/product_images/useProductImages.js";
-import productFallbackImg from "../../../../assets/img/ShopBuddyProduct.png";
+import { DEFAULT_PRODUCT_IMAGE as productFallbackImg } from "../../../../utils/mediaUtils.js";
 
 const productTabs = ["Description", "Customer Reviews", "Specifications"];
 

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import PropTypes from "prop-types";
 import {
   Box,
@@ -18,7 +18,12 @@ import { useThemeConfig } from "../../../context/themeHooks.js";
 const VideoCard = ({ video, index, onPlay, onViewImage, isDark = false }) => {
   const { themeConfig } = useThemeConfig();
   const thumbnailSrc = resolveVideoThumbnail(video);
+  const [thumbError, setThumbError] = useState(false);
   const isYouTube = Boolean(getYouTubeVideoId(video?.url));
+
+  useEffect(() => {
+    setThumbError(false);
+  }, [thumbnailSrc]);
 
   const handleCardClick = () => {
     if (onPlay) {
@@ -85,12 +90,13 @@ const VideoCard = ({ video, index, onPlay, onViewImage, isDark = false }) => {
           overflow: "hidden",
         }}
       >
-        {thumbnailSrc ? (
+        {thumbnailSrc && !thumbError ? (
           <Box
             component="img"
             src={thumbnailSrc}
             alt={video.title || "Video thumbnail"}
             className="video-thumbnail"
+            onError={() => setThumbError(true)}
             sx={{
               position: "absolute",
               top: 0,

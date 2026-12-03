@@ -22,6 +22,7 @@ import PropTypes from "prop-types";
 import { ViewCartTemplateProps } from "../ViewCart.type.js";
 import useFormatPrice from "@/hooks/useShopCurrency.js";
 import emptyCart from "../../../../assets/empty-cart.png";
+import { toImageSrc } from "@/utils/mediaUtils.js";
 import ConfirmAddress from "../../ConfirmAddress/index.jsx";
 import LoadingSpinner from "../../../../components/loading-animation/LoadingSpinner.jsx";
 
@@ -123,7 +124,7 @@ const ViewCartBlack = ({
                     <Box sx={{ textAlign: "center", py: 12, border: "1px solid rgba(255,255,255,0.12)", bgcolor: "rgba(255,255,255,0.04)" }}>
                         <ShoppingCart color={primary} size={48} />
                         <Typography sx={{ fontFamily: "serif", fontSize: 28, color: primary, mt: 2, mb: 1 }}>Your cart is empty</Typography>
-                        <Box component="img" src={emptyCart} alt="Empty cart" sx={{ width: 74, opacity: 0.8, mb: 1 }} />
+                        <Box component="img" src={toImageSrc(emptyCart)} alt="Empty cart" sx={{ width: 74, opacity: 0.8, mb: 1 }} />
                         <Typography sx={{ fontSize: 14, color: "rgba(255,255,255,0.55)" }}>There are no products in your shopping cart</Typography>
                     </Box>
                 ) : (

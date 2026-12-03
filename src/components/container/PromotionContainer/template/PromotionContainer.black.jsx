@@ -1,6 +1,7 @@
 import React from "react";
 import {Box, Button, Card, CardMedia, Grid, Typography,} from "@mui/material";
 import {PromotionContainerTemplateProps} from "../PromotionContainer.type.js";
+import {DEFAULT_PROMOTION_IMAGE, handleImageError, resolveMediaUrl} from "../../../../utils/mediaUtils.js";
 
 
 /** Reusable Title (merged into same file) */
@@ -70,8 +71,9 @@ const PromotionContainerBlack = ({title, promotions}) => {
                                 <CardMedia
                                     component="img"
                                     height="260"
-                                    image={`${process.env.NEXT_PUBLIC_BASE_URL}/media/${image}?type=promotion`}
+                                    image={resolveMediaUrl(image, "promotion") || DEFAULT_PROMOTION_IMAGE}
                                     alt={promotion.title}
+                                    onError={handleImageError(DEFAULT_PROMOTION_IMAGE)}
                                     sx={{
                                         transition: "transform 0.7s ease",
                                         "&:hover": {transform: "scale(1.05)"},

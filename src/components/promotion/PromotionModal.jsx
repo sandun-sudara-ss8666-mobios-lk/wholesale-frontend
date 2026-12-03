@@ -24,6 +24,7 @@ import "react-phone-input-2/lib/style.css";
 import { useSelector } from "react-redux";
 import { getCurrentVendorId } from "@/utils/shopUtils.js";
 import PromotionService, { formatMediaUri } from "@/service/promotion/promotionService.js";
+import { DEFAULT_PROMOTION_IMAGE, handleImageError } from "@/utils/mediaUtils.js";
 
 export const PromotionModal = ({
   open,
@@ -287,8 +288,9 @@ export const PromotionModal = ({
           >
             <Box
               component="img"
-              src={bannerSrc}
+              src={bannerSrc || DEFAULT_PROMOTION_IMAGE}
               alt={content.offerTitle || "Promotion Banner"}
+              onError={handleImageError(DEFAULT_PROMOTION_IMAGE)}
               sx={{
                 width: "100%",
                 height: "100%",

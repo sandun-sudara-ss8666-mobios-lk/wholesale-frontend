@@ -1,10 +1,39 @@
-const BLANK_MEDIA_VALUES = new Set(["", "none", "null", "undefined"]);
+const BLANK_MEDIA_VALUES = new Set(["", "none", "null", "undefined", "[object object]"]);
+
+export const DEFAULT_BANNER_IMAGE = "/default-banner.jpg";
+export const DEFAULT_LOGO_IMAGE = "/bizzbuddyLogo.png";
+export const DEFAULT_PRODUCT_IMAGE = "/default-product.png";
+export const DEFAULT_PROMOTION_IMAGE = "/promotion-banner.jpg";
+
+export function toImageSrc(value, fallback = null) {
+  const raw = typeof value === "object" && value !== null ? value.src : value;
+  if (raw === null || raw === undefined) return fallback;
+
+  const trimmed = String(raw).trim();
+  if (BLANK_MEDIA_VALUES.has(trimmed.toLowerCase())) return fallback;
+  return trimmed;
+}
+
+export function handleImageError(fallbackSrc = DEFAULT_PRODUCT_IMAGE) {
+  return (event) => {
+    const target = event?.currentTarget || event?.target;
+    if (!target) return;
+
+    target.onerror = null;
+    const resolvedFallback = toImageSrc(fallbackSrc);
+    if (!resolvedFallback || target.dataset?.fallbackApplied === "true") {
+      target.style.display = "none";
+      return;
+    }
+
+    target.dataset.fallbackApplied = "true";
+    target.src = resolvedFallback;
+  };
+}
 
 export function resolveMediaUrl(value, type = "logo") {
-  if (value === null || value === undefined) return null;
-
-  const mediaValue = String(value).trim();
-  if (BLANK_MEDIA_VALUES.has(mediaValue.toLowerCase())) return null;
+  const mediaValue = toImageSrc(value);
+  if (!mediaValue) return null;
 
   if (
     /^(https?:)?\/\//i.test(mediaValue) ||

@@ -10,7 +10,7 @@ import Swal from "sweetalert2";
 import ProductsService from "../../service/product/ProductsService.js";
 import { useDispatch, useSelector } from "react-redux";
 import { setOrderData } from "../../features/buyNowSlice.js";
-import productImg from "../../assets/img/ShopBuddyProduct.png";
+import { DEFAULT_PRODUCT_IMAGE as productImg, handleImageError as applyMediaFallback } from "../../utils/mediaUtils.js";
 
 import useFormatPrice from "@/hooks/useShopCurrency.js";
 import calculateDiscountedPrice from "../../utils/discount.js";
@@ -137,9 +137,7 @@ const ProductImages = ({
         }
     };
 
-    const handleImageError = (e) => {
-        e.target.src = productImg;
-    };
+    const handleImageError = applyMediaFallback(productImg);
 
     useEffect(() => {
         if (isWishlist) {

@@ -135,6 +135,10 @@ const FeatureContainerMinimalist = ({ features = [] }) => {
                                             component="img"
                                             src={feat.iconSrc}
                                             alt={feat.title}
+                                            onError={(e) => {
+                                                e.currentTarget.onerror = null;
+                                                e.currentTarget.style.display = "none";
+                                            }}
                                             sx={{ width: 22, height: 22, objectFit: "contain" }}
                                         />
                                     ) : (

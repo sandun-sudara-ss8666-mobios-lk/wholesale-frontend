@@ -32,6 +32,7 @@ import {
 import { Link, useLocation } from "@/lib/router";
 import Searchbar from "../../../search-bar/Searchbar.jsx";
 import VendorSearchbar from "../../../search-bar/VendorSearchbar.jsx";
+import { DEFAULT_LOGO_IMAGE, handleImageError } from "../../../../utils/mediaUtils.js";
 
 const isNavItemActive = (targetTo, currentPath, shopSlug) => {
     if (!targetTo || !currentPath) return false;
@@ -216,6 +217,7 @@ const HeaderMinimalist = ({
                                         component="img"
                                         src={resolvedLogoSrc}
                                         alt={logoText}
+                                        onError={handleImageError(DEFAULT_LOGO_IMAGE)}
                                         sx={{
                                             maxHeight: 38,
                                             maxWidth: 140,

@@ -414,6 +414,10 @@ function Categories({
                                                             component="img"
                                                             src={resolveMediaUrl(category.icon, "category")}
                                                             alt={categoryName}
+                                                            onError={(e) => {
+                                                                e.currentTarget.onerror = null;
+                                                                e.currentTarget.style.display = "none";
+                                                            }}
                                                             sx={{ width: 20, height: 20, objectFit: "contain" }}
                                                         />
                                                     ) : (

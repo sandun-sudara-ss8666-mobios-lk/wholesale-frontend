@@ -25,6 +25,7 @@ import {
 import { Link as RouterLink } from "@/lib/router";
 import { FooterCustomerTemplateProps } from "../FooterCustomer.type.js";
 import DynamicImage from "../../../DynamicImage.jsx";
+import { DEFAULT_LOGO_IMAGE } from "../../../../utils/mediaUtils.js";
 
 const FooterCustomerModern = ({
   logoProps,
@@ -218,13 +219,10 @@ const FooterCustomerModern = ({
           <Grid item xs={12} md={4} lg={3.5}>
             <Box sx={{ mb: 2 }}>
               {logoProps?.src ? (
-                <Box
-                  component="img"
+                <DynamicImage
                   src={logoProps.src}
+                  fallbackSrc={DEFAULT_LOGO_IMAGE}
                   alt={logoProps.alt || "Logo"}
-                  onError={(e) => {
-                    e.target.style.display = "none";
-                  }}
                   sx={{
                     maxHeight: 46,
                     maxWidth: 200,

@@ -297,6 +297,7 @@ const ProductCardMinimalist = ({ card, ui, onClick }) => {
                             image={image}
                             alt={title}
                             onLoad={state.handleImageLoad}
+                            onError={state.handleImageError}
                             sx={{
                                 maxHeight: "100%",
                                 maxWidth: "100%",

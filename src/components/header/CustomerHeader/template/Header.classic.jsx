@@ -74,6 +74,7 @@ import {
     getCategoryNodeId,
     getCategoryNodeName,
 } from "../../../../utils/categoryTree.js";
+import { DEFAULT_LOGO_IMAGE, DEFAULT_PRODUCT_IMAGE, handleImageError } from "../../../../utils/mediaUtils.js";
 import { useCurrentVendorId } from "@/utils/shopUtils.js";
 import useFormatPrice from "@/hooks/useShopCurrency.js";
 
@@ -358,6 +359,7 @@ const ClassicSearchBar = ({
                                         component="img"
                                         src={product.thumbnail_image}
                                         alt={product.name}
+                                        onError={handleImageError(DEFAULT_PRODUCT_IMAGE)}
                                         sx={{
                                             width: 36,
                                             height: 36,
@@ -840,13 +842,10 @@ const DesktopHeader = ({
                         {showLogo && (
                             <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, minWidth: { md: 190 } }}>
                                 <Link to={`/`} style={{ display: "flex", alignItems: "center", gap: 12, textDecoration: "none" }}>
-                                    <Box
-                                        component="img"
-                                        src={logoSrc || "/Logo2.png"}
+                                    <DynamicImage
+                                        src={logoSrc || DEFAULT_LOGO_IMAGE}
+                                        fallbackSrc={DEFAULT_LOGO_IMAGE}
                                         alt={logoText}
-                                        onError={(e) => {
-                                            e.target.style.display = "none";
-                                        }}
                                         sx={{
                                             maxHeight: 100,
                                             maxWidth: 100,
@@ -855,7 +854,7 @@ const DesktopHeader = ({
                                             borderRadius: logoRadius || themeConfig?.logoRadius || undefined,
                                         }}
                                     />
-                                    {(!logoSrc || logoSrc.includes("Logo2.png") || logoSrc.includes("Logo.png")) && logoText && (
+                                    {(!logoSrc || logoSrc.includes("Logo2.png") || logoSrc.includes("Logo.png") || logoSrc.includes("bizzbuddyLogo.png")) && logoText && (
                                         <Typography
                                             variant="h6"
                                             sx={{

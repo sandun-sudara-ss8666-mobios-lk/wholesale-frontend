@@ -206,7 +206,7 @@ const ProductCardModern = ({ card, ui, onClick }) => {
                         image={state.displayImageSrc || data.imageSrc}
                         alt={data.title || "Product image"}
                         onLoad={state.handleImageLoad}
-                        onError={state.handleImageLoad}
+                        onError={state.handleImageError}
                         sx={{
                             position: "absolute",
                             top: 0,

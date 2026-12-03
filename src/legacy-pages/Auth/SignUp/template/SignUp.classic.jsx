@@ -14,6 +14,7 @@ import {
 import LoadingSpinner from "../../../../components/loading-animation/LoadingSpinner.jsx";
 import { Link as RouterLink } from "@/lib/router";
 import mountainHeroFallback from "../../../../assets/mountain_hero.jpg";
+import { DEFAULT_BANNER_IMAGE, toImageSrc } from "../../../../utils/mediaUtils.js";
 
 const SignUpClassic = ({
     handleSubmit,
@@ -37,7 +38,9 @@ const SignUpClassic = ({
         return <LoadingSpinner />;
     }
 
-    const heroImageSrc = !imageError && getHeroImageUrl() ? getHeroImageUrl() : mountainHeroFallback;
+    const heroImageSrc = !imageError && getHeroImageUrl()
+        ? toImageSrc(getHeroImageUrl(), DEFAULT_BANNER_IMAGE)
+        : toImageSrc(mountainHeroFallback, DEFAULT_BANNER_IMAGE);
     const heroPosition = heroComponent?.props?.position || "right";
 
     return (

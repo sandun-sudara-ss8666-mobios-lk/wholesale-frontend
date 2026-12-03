@@ -13,7 +13,7 @@ import {useCart} from "../../../../utils/CartProvider.jsx";
 import QuickViewModal from "../../../quick-view-modal/QuickViewModal.jsx";
 import useFormatPrice from "@/hooks/useShopCurrency.js";
 import { productCardPricing } from "@/utils/cardPricing.js";
-import DefaultProductImage from "../../../../assets/img/ShopBuddyProduct.png";
+import { DEFAULT_PRODUCT_IMAGE, handleImageError as applyMediaFallback, toImageSrc } from "../../../../utils/mediaUtils.js";
 
 const components = {
     default: lazy(() => import("./template/ProductCard.default.jsx")),
@@ -30,8 +30,8 @@ const normalizeCard = (props) => {
         source_pricing: props.source_pricing || product.source_pricing,
         title: props.productTitle ?? product.name ?? product.title ?? "No Title",
         description: props.productDescription ?? product.short_description ?? "",
-        imageSrc: props.productImg ?? product.thumbnail ?? product.image ?? "",
-        hoverImage: props.hoverImage ?? product.brand?.image ?? "",
+        imageSrc: toImageSrc(props.productImg ?? product.thumbnail ?? product.image ?? "", ""),
+        hoverImage: toImageSrc(props.hoverImage ?? product.brand?.image ?? "", ""),
         price: props.price ?? props.currentPrice ?? product.unit_price ?? "",
         currentPrice: props.currentPrice ?? props.price ?? product.unit_price ?? "",
         strikePrice: props.strikePrice ?? props.oldPrice ?? null,
@@ -361,7 +361,7 @@ const ProductCard = ({...props}) => {
         formattedDiscount: getFormattedDiscount(),
         primaryColor: themeConfig.colors.primary.main,
         primaryLighter: themeConfig?.colors?.primary?.lighter || "#ffffff",
-        displayImageSrc: (isHovered && card.hoverImage) ? card.hoverImage : (card.imageSrc || DefaultProductImage),
+        displayImageSrc: (isHovered && card.hoverImage) ? card.hoverImage : (card.imageSrc || DEFAULT_PRODUCT_IMAGE),
         handleCloseAlert,
         handleCardClick: () => handleProductClick(),
         handleProductClick,
@@ -373,6 +373,10 @@ const ProductCard = ({...props}) => {
         handleWishListToggle,
         handleQuickViewOpen,
         handleImageLoad: () => setIsImageLoaded(true),
+        handleImageError: (event) => {
+            setIsImageLoaded(true);
+            applyMediaFallback(DEFAULT_PRODUCT_IMAGE)(event);
+        },
         titleRef,
         shopNameRef,
         onProductClick: handleProductClick,

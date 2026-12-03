@@ -15,6 +15,7 @@ import {
 import LoadingSpinner from "../../../../components/loading-animation/LoadingSpinner.jsx";
 import { Link as RouterLink } from "@/lib/router";
 import signUpImageFallback from "../../../../assets/SignupImage.png";
+import { DEFAULT_BANNER_IMAGE, toImageSrc } from "../../../../utils/mediaUtils.js";
 
 const SignUpModern = ({
     handleSubmit,
@@ -42,7 +43,9 @@ const SignUpModern = ({
     const primaryColor = palette?.primary || themeConfig?.colors?.primary?.main || "#0EA5E9";
     const secondaryColor = palette?.secondary || themeConfig?.colors?.secondary?.main || "#38BDF8";
 
-    const heroImageSrc = !imageError && getHeroImageUrl() ? getHeroImageUrl() : signUpImageFallback;
+    const heroImageSrc = !imageError && getHeroImageUrl()
+        ? toImageSrc(getHeroImageUrl(), DEFAULT_BANNER_IMAGE)
+        : toImageSrc(signUpImageFallback, DEFAULT_BANNER_IMAGE);
     const heroPosition = heroComponent?.props?.position || "left";
 
     return (

@@ -27,6 +27,7 @@ import {
     WorkspacePremiumOutlined,
 } from "@mui/icons-material";
 import { Link } from "@/lib/router";
+import { DEFAULT_LOGO_IMAGE, handleImageError } from "../../../../utils/mediaUtils.js";
 
 // const COMMITMENTS = [
 //     { icon: SpaOutlined, text: "100% Botanical Purity" },
@@ -110,6 +111,7 @@ const FooterCustomerMinimalist = ({
                                     component="img"
                                     src={logoProps.src}
                                     alt={logoProps.alt || "Store Logo"}
+                                    onError={handleImageError(DEFAULT_LOGO_IMAGE)}
                                     sx={{
                                         height: { xs: 34, sm: 40 },
                                         maxWidth: 180,

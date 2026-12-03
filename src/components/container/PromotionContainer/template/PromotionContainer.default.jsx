@@ -1,5 +1,6 @@
-import {Box, Grid, Skeleton, Typography} from "@mui/material";
-import {PromotionContainerTemplateProps} from "../PromotionContainer.type.js";
+import { Box, Grid, Skeleton, Typography } from "@mui/material";
+import { PromotionContainerTemplateProps } from "../PromotionContainer.type.js";
+import { DEFAULT_PROMOTION_IMAGE, handleImageError, resolveMediaUrl } from "../../../../utils/mediaUtils.js";
 
 
 const PromotionContainerDefault = ({title, promotions}) => {
@@ -40,8 +41,9 @@ const PromotionContainerDefault = ({title, promotions}) => {
                                 }}
                             >
                                 <img
-                                    src={`${process.env.NEXT_PUBLIC_BASE_URL}/media/${image}?type=promotion`}
+                                    src={resolveMediaUrl(image, "promotion") || DEFAULT_PROMOTION_IMAGE}
                                     alt="Promotion banner"
+                                    onError={handleImageError(DEFAULT_PROMOTION_IMAGE)}
                                     style={{
                                         width: "100%",
                                         height: "250px",

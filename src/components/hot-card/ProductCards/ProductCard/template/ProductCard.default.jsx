@@ -65,7 +65,7 @@ const ProductCardDefault = ({ card, ui, onClick }) => {
                         }}
                         onClick={() => handleClick?.()}
                         onLoad={state.handleImageLoad}
-                        onError={state.handleImageLoad}
+                        onError={state.handleImageError}
                         onMouseEnter={state.handleMouseEnter}
                         onMouseLeave={state.handleMouseLeave}
                         src={state.displayImageSrc}

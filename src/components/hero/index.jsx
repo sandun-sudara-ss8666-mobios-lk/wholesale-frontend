@@ -6,7 +6,7 @@ import getTemplateName from "../../utils/getTemplateName.js";
 import { bannerImageType, bannerSettingType, } from "./hero.type.js";
 import VendorService from "../../service/vendor/VendorService.js";
 import { useCurrentShopThemeId, useCurrentVendorId } from "../../utils/shopUtils.js";
-import { resolveMediaUrl } from "../../utils/mediaUtils.js";
+import { DEFAULT_BANNER_IMAGE, resolveMediaUrl } from "../../utils/mediaUtils.js";
 import { parseMaybeJson } from "../../utils/templateApiUtils.js";
 
 const components = {
@@ -214,7 +214,7 @@ const Hero = ({ content, bannerImages: propBannerImages, templateId: propTemplat
     }, [vendorId, bannerImages.length]);
 
     const displayBannerImages = useMemo(() => {
-        // Source banners strictly from shop-banner/list getVendorBanner API
+        // Source banners from shop-banner/list getVendorBanner API, or fall back cleanly
         if (bannerImages.length > 0) {
             return bannerImages;
         }
@@ -224,7 +224,13 @@ const Hero = ({ content, bannerImages: propBannerImages, templateId: propTemplat
         if (desktopOverrideBanner) {
             return [desktopOverrideBanner];
         }
-        return [];
+        return [
+            {
+                img: DEFAULT_BANNER_IMAGE,
+                src: DEFAULT_BANNER_IMAGE,
+                alt: "Store Banner",
+            },
+        ];
     }, [bannerImages, deviceOverrideBanner, desktopOverrideBanner]);
 
     return SelectedComponent ? (

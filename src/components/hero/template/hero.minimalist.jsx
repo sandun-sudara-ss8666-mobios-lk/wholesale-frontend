@@ -8,7 +8,7 @@ import ProductsService from "../../../service/product/ProductsService.js";
 import LoadingSpinner from "../../loading-animation/LoadingSpinner.jsx";
 import { useCurrentVendorId } from "../../../utils/shopUtils.js";
 import { useThemeConfig } from "../../../context/themeHooks.js";
-import { resolveMediaUrl } from "../../../utils/mediaUtils.js";
+import { DEFAULT_BANNER_IMAGE, resolveMediaUrl, toImageSrc } from "../../../utils/mediaUtils.js";
 import { calculateDiscountedPrice, calculateStrikePrice } from "../../../utils/priceCalculations.js";
 import { LUMIERE_SAMPLE_PRODUCTS } from "../../../legacy-pages/Customer/Home/minimalistProducts.js";
 import { HeroTemplateProps } from "../hero.type.js";
@@ -133,7 +133,10 @@ const HeroMinimalist = ({
                 ? bannerImages
                 : fetchedApiBanners;
 
-        return (sourceList || []).map(normalizeImage).filter(Boolean);
+        const list = (sourceList || []).map(normalizeImage).filter(Boolean);
+        return list.length > 0
+            ? list
+            : [{ src: DEFAULT_BANNER_IMAGE, alt: "Storefront Banner" }];
     }, [bannerImages, fetchedApiBanners]);
 
     const [currentSlide, setCurrentSlide] = useState(0);
@@ -228,18 +231,24 @@ const HeroMinimalist = ({
     const activeImage = normalizedImages[currentSlide] || normalizedImages[0];
     const [isImageLoaded, setIsImageLoaded] = useState(false);
     const [hasLoadedInitialBanner, setHasLoadedInitialBanner] = useState(false);
+    const [resolvedActiveSrc, setResolvedActiveSrc] = useState(
+        toImageSrc(activeImage?.src, DEFAULT_BANNER_IMAGE)
+    );
 
     useEffect(() => {
-        if (!activeImage?.src) {
+        const targetSrc = toImageSrc(activeImage?.src, DEFAULT_BANNER_IMAGE);
+        if (!targetSrc) {
+            setResolvedActiveSrc(DEFAULT_BANNER_IMAGE);
             setIsImageLoaded(false);
             return;
         }
 
         let isMounted = true;
         setIsImageLoaded(false);
+        setResolvedActiveSrc(targetSrc);
 
         const img = new Image();
-        img.src = activeImage.src;
+        img.src = targetSrc;
         img.onload = () => {
             if (isMounted) {
                 setIsImageLoaded(true);
@@ -248,6 +257,7 @@ const HeroMinimalist = ({
         };
         img.onerror = () => {
             if (isMounted) {
+                setResolvedActiveSrc(DEFAULT_BANNER_IMAGE);
                 setIsImageLoaded(true);
                 setHasLoadedInitialBanner(true);
             }
@@ -288,7 +298,7 @@ const HeroMinimalist = ({
                 display: "flex",
                 flexDirection: "column",
                 bgcolor: "#1A1715",
-                backgroundImage: activeImage?.src ? `url(${activeImage.src})` : "none",
+                backgroundImage: resolvedActiveSrc ? `url(${resolvedActiveSrc})` : "none",
                 backgroundSize: "cover",
                 backgroundPosition: "center 30%",
                 backgroundRepeat: "no-repeat",

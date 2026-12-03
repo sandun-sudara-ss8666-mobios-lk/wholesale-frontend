@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
 import { HeroTemplateProps } from "../hero.type.js";
 import { Box, Skeleton, Typography } from "@mui/material";
-import defaultClassicBanner from "../../../assets/BannerBiz.png";
+import { DEFAULT_BANNER_IMAGE, handleImageError, toImageSrc } from "../../../utils/mediaUtils.js";
 
 const normalizeImage = (image) => {
     if (!image) return null;
-    if (typeof image === "string") return { src: image, alt: "Hero Banner" };
+    const directSrc = toImageSrc(image);
+    if (directSrc) return { src: directSrc, alt: "Hero Banner" };
 
-    const src = (
+    const src = toImageSrc(
         image?.img ??
         image?.src ??
         image?.url ??
@@ -52,10 +53,10 @@ const HeroClassic = ({
     const normalizedImages = useMemo(() => {
         const list = (bannerImages || []).map(normalizeImage).filter(Boolean);
         if (list.length > 0) return list;
-        // Fallback to default classic banner asset if no banners configured/loaded
+        // Fallback to universal default banner asset if no banners configured/loaded
         return [
             {
-                src: defaultClassicBanner,
+                src: DEFAULT_BANNER_IMAGE,
                 alt: "Classic Store Banner",
                 title: title || null,
                 subtitle: resolvedSubTitle || null,
@@ -148,10 +149,6 @@ const HeroClassic = ({
                             width: "100%",
                             height: "100%",
                             position: "relative",
-                            backgroundImage: `url('${encodeURI(image.src)}')`,
-                            backgroundSize: "cover",
-                            backgroundPosition: position || "center",
-                            backgroundRepeat: "no-repeat",
                             backgroundColor: "#F1F5F9",
                             cursor: image.link ? "pointer" : "default",
                         }}
@@ -160,7 +157,21 @@ const HeroClassic = ({
                                 window.open(image.link, "_blank");
                             }
                         }}
-                    />
+                    >
+                        <Box
+                            component="img"
+                            src={image.src}
+                            alt={image.alt || "Hero Banner"}
+                            onError={handleImageError(DEFAULT_BANNER_IMAGE)}
+                            sx={{
+                                width: "100%",
+                                height: "100%",
+                                objectFit: "cover",
+                                objectPosition: position || "center",
+                                display: "block",
+                            }}
+                        />
+                    </Box>
 
                 ))}
             </Box>

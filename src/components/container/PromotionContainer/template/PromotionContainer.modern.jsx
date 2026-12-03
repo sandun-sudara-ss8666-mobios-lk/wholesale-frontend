@@ -2,6 +2,7 @@ import React from "react";
 import { alpha, Box, Grid, Skeleton, Typography } from "@mui/material";
 import { PromotionContainerTemplateProps } from "../PromotionContainer.type.js";
 import { useThemeConfig } from "../../../../context/themeHooks.js";
+import { DEFAULT_PROMOTION_IMAGE, handleImageError, resolveMediaUrl } from "../../../../utils/mediaUtils.js";
 
 const PromotionContainerModern = ({ title, promotions = [] }) => {
     const { themeConfig } = useThemeConfig();
@@ -92,12 +93,9 @@ const PromotionContainerModern = ({ title, promotions = [] }) => {
                                 >
                                     <Box
                                         component="img"
-                                        src={
-                                            image?.startsWith("http")
-                                                ? image
-                                                : `${process.env.NEXT_PUBLIC_BASE_URL}/media/${image}?type=promotion`
-                                        }
+                                        src={resolveMediaUrl(image, "promotion") || DEFAULT_PROMOTION_IMAGE}
                                         alt={promotion.title || "Promotion banner"}
+                                        onError={handleImageError(DEFAULT_PROMOTION_IMAGE)}
                                         sx={{
                                             width: "100%",
                                             height: { xs: 200, sm: 260, md: 300 },

@@ -171,7 +171,7 @@ const ProductCardBlack = ({ card, ui, onClick }) => {
                         alt={data.title || "Product image"}
                         loading="lazy"
                         onLoad={state.handleImageLoad}
-                        onError={state.handleImageLoad}
+                        onError={state.handleImageError}
                         sx={{
                             width: "100%",
                             height: "100%",

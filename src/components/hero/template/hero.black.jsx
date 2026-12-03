@@ -3,13 +3,14 @@ import { useEffect, useMemo, useState } from "react";
 import PropTypes from "prop-types";
 import { alpha, Box, Grid, Skeleton, Typography } from "@mui/material";
 import { useThemeConfig } from "../../../context/themeHooks.js";
-import defaultBannerImg from "../../../assets/BannerBiz.png";
+import { DEFAULT_BANNER_IMAGE, handleImageError, toImageSrc } from "../../../utils/mediaUtils.js";
 
 const normalizeImage = (image, index = 0) => {
     if (!image) return null;
-    if (typeof image === "string") return { src: image, alt: `Hero banner ${index + 1}` };
+    const directSrc = toImageSrc(image);
+    if (directSrc) return { src: directSrc, alt: `Hero banner ${index + 1}` };
 
-    const src = (
+    const src = toImageSrc(
         image?.img ?? image?.src ?? image?.url ?? image?.image ?? image?.banner_image ?? null
     );
 
@@ -111,7 +112,7 @@ const HeroBlack = ({
         if (list.length > 0) return list;
         return [
             {
-                src: defaultBannerImg,
+                src: DEFAULT_BANNER_IMAGE,
                 alt: "Hero banner",
             },
         ];
@@ -584,9 +585,7 @@ const ImageWithSkeleton = ({ image, bannerHeight }) => {
                 onLoad={() => setLoaded(true)}
                 onError={(e) => {
                     setLoaded(true);
-                    if (defaultBannerImg && e.target.src !== defaultBannerImg) {
-                        e.target.src = defaultBannerImg;
-                    }
+                    handleImageError(DEFAULT_BANNER_IMAGE)(e);
                 }}
                 sx={{
                     width: "100%",
