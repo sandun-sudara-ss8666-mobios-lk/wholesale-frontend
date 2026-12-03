@@ -146,7 +146,7 @@ const ProductCardMinimalist = ({ card, ui, onClick }) => {
     const rawPrice = typeof data.price === "object" ? (data.price?.unit_price ?? data.currentPrice) : (data.price ?? data.currentPrice);
     const formattedPrice = formatPrice(rawPrice);
 
-    const rawImage = data.imageSrc || data.hoverImage || "";
+    const rawImage = data.imageSrc || data.hoverImage || "/no-image.png";
     const image = typeof rawImage === "object" && rawImage?.src ? rawImage.src : (typeof rawImage === "string" ? rawImage : "");
 
     const handleWishlistClick = (e) => {
