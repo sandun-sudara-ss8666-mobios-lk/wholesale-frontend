@@ -15,7 +15,7 @@ import { clearCheckoutData } from "../../../features/checkoutSlice.js";
 import { useCart } from "../../../utils/CartProvider.jsx";
 import store from "@/store/store.js";
 import { useThemeConfig } from "../../../context/themeHooks.js";
-import productImg from "../../../assets/img/ShopBuddyProduct.png";
+import { DEFAULT_PRODUCT_IMAGE, resolveMediaUrl } from "../../../utils/mediaUtils.js";
 import { ProductDetailProvider } from "../../../context/ProductDetailContext.jsx";
 
 import { productDetailPricing } from "../../../utils/productDetailPricing.js";
@@ -69,7 +69,7 @@ const useViewProductController = () => {
     const accessToken = user?.access_token;
     const token = store.getState()?.user?.user?.access_token;
     const renderCount = useRef(0);
-    const [product, setProduct] = useState([]);
+    const [product, setProduct] = useState();
     const [productCategory, setProductCategory] = useState([]);
     const [reviews, setReviews] = useState([]);
     const [loading, setLoading] = useState(false);
@@ -103,7 +103,7 @@ const useViewProductController = () => {
         : Math.max(0, Number(product?.current_stock) || 0);
     const combinaionStock = availableStock;
     const displayProduct = useMemo(() => productDetailPricing(product), [product]);
-    const calculatedPrice = calculatePrice(displayProduct.unit_price, displayProduct.discount_type || "", displayProduct.discount);
+    const calculatedPrice = calculatePrice(displayProduct?.unit_price, displayProduct?.discount_type || "", displayProduct?.discount);
     const categoryId = product?.category?.id || null;
     const slug = product?.category?.slug || null;
 
@@ -154,10 +154,7 @@ const useViewProductController = () => {
                 page: "1",
                 limit: "4",
             });
-            if (productResponse?.data) {
-                setProduct(productResponse.data);
-                return productResponse.data;
-            }
+            return productResponse?.data || null;
         } catch (err) {
             console.error("Failed to fetch product:", err);
         } finally {
@@ -419,8 +416,8 @@ const useViewProductController = () => {
         unitPrice: displayProduct?.unit_price,
         productType: product?.product_type?.name,
         product_average_rating: product?.average_rating,
-        image: product?.thumbnail ? `${process.env.NEXT_PUBLIC_BASE_URL}/media/${product.thumbnail}?type=brand` : productImg,
-        additionalImages: Array.isArray(product.image) ? product.image.map((img) => img.name) : [],
+        image: resolveMediaUrl(product?.thumbnail, "brand") || DEFAULT_PRODUCT_IMAGE,
+        additionalImages: Array.isArray(product?.image) ? product.image.map((img) => img?.name ?? img) : [],
         video_url: product?.video_url,
         attributes: product?.attributeValue || [],
         combinations: displayProduct?.combination || [],
@@ -470,11 +467,16 @@ const useViewProductController = () => {
     }, [pathname]);
 
     useEffect(() => {
+        let active = true;
         const fetchAll = async () => {
             const fetchedProduct = await fetchProductData();
+            if (!active) return;
+
+            setProduct(fetchedProduct);
             if (fetchedProduct?.shop?.vendor?.id) fetchProductCategoryData(fetchedProduct.shop.vendor.id);
         };
         fetchAll();
+        return () => { active = false; };
     }, [fetchProductData, fetchProductCategoryData]);
 
     useEffect(() => {
@@ -521,7 +523,7 @@ const useViewProductController = () => {
         maxItems,
         activeTab,
         pageContent,
-        pageLoading,
+        pageLoading: pageLoading || product === undefined,
         response,
         token,
         theme,

@@ -1,4 +1,4 @@
-const fallback = "/no-image.png";
+import { DEFAULT_PRODUCT_IMAGE as fallback } from "./mediaUtils.js";
 
 export function installImageFallback() {
   function replaceImage(img) {

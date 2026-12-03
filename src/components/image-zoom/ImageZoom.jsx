@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { Box } from "@mui/material";
-import productImg from "../../assets/img/ShopBuddyProduct.png";
 import { useThemeConfig } from "../../context/themeHooks.js";
+import { DEFAULT_PRODUCT_IMAGE, handleImageError } from "../../utils/mediaUtils.js";
+
+const applyProductFallback = handleImageError(DEFAULT_PRODUCT_IMAGE);
 
 // eslint-disable-next-line react/prop-types
-function ImageZoom({ image }) {
+function ImageZoom({ image, alt }) {
     const { themeConfig } = useThemeConfig();
     const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
     const [isHovering, setIsHovering] = useState(false);
@@ -18,17 +20,12 @@ function ImageZoom({ image }) {
 
     const handleMouseEnter = () => setIsHovering(true);
     const handleMouseLeave = () => setIsHovering(false);
-    const handleImageError = (e) => {
-        e.target.src = productImg;
-    };
-
     return (
         <Box
             sx={{
                 position: "relative",
-                height: "400px",
-                width: "400px",
-                aspectRatio: "16/1",
+                height: "100%",
+                width: "100%",
                 overflow: "hidden",
                 borderRadius: "8px",
                 border: `0.5px solid ${themeConfig.colors.border}`,
@@ -38,8 +35,8 @@ function ImageZoom({ image }) {
             onMouseLeave={handleMouseLeave}
         >
             <img
-                src={image}
-                alt="hover-image"
+                src={image || DEFAULT_PRODUCT_IMAGE}
+                alt={alt || "Product image"}
                 style={{
                     height: "100%",
                     width: "100%",
@@ -48,7 +45,7 @@ function ImageZoom({ image }) {
                     transform: isHovering ? "scale(3)" : "scale(1)", // Increased zoom to 3x
                     transition: "transform 0.2s ease",
                 }}
-                onError={handleImageError}
+                onError={applyProductFallback}
             />
         </Box>
     );

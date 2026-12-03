@@ -10,7 +10,7 @@ import Swal from "sweetalert2";
 import ProductsService from "../../service/product/ProductsService.js";
 import { useDispatch, useSelector } from "react-redux";
 import { setOrderData } from "../../features/buyNowSlice.js";
-import { DEFAULT_PRODUCT_IMAGE as productImg, handleImageError as applyMediaFallback } from "../../utils/mediaUtils.js";
+import { DEFAULT_PRODUCT_IMAGE, handleImageError as applyMediaFallback, resolveMediaUrl } from "../../utils/mediaUtils.js";
 
 import useFormatPrice from "@/hooks/useShopCurrency.js";
 import calculateDiscountedPrice from "../../utils/discount.js";
@@ -21,6 +21,8 @@ import DelivaryCard from "../delivary-card/DelivaryCard.jsx";
 import ProductSharing from "../product-sharing/ProductSharing.jsx";
 import { useCurrentShopSlug } from "../../utils/shopUtils.js";
 import { buildTypographySxFromSettings } from "@/utils/typographySettings.js";
+
+const handleImageError = applyMediaFallback(DEFAULT_PRODUCT_IMAGE);
 
 const ProductImages = ({
     id,
@@ -43,7 +45,7 @@ const ProductImages = ({
     average_rating,
     onAttributeSelect,
     thumbnail,
-    additionalImages,
+    additionalImages = [],
     is_show_stock,
     showAllImages,
     isWishlist,
@@ -81,13 +83,14 @@ const ProductImages = ({
     const navigate = useNavigate();
     const orderDetails = useSelector((state) => state.buyNow.orderData);
     const shopSlug = useCurrentShopSlug();
+    const primaryImage = resolveMediaUrl(image, "brand") || resolveMediaUrl(thumbnail, "brand") || DEFAULT_PRODUCT_IMAGE;
 
     const [selectedAttributes, setSelectedAttributes] = useState({});
     const [quantity, setQuantity] = useState(1);
     const [currentCombinationStock, setCurrentCombinationStock] = useState(
         Math.max(0, currentStock)
     );
-    const [mainImage, setMainImage] = useState(image || productImg);
+    const [mainImage, setMainImage] = useState(primaryImage);
     const [currentSourcePricing, setCurrentSourcePricing] = useState(sourcePricing);
     const [currentCombinationPrice, setCurrentCombinationPrice] = useState(unitPrice);
     const [isFavorite, setIsFavorite] = useState(false);
@@ -101,23 +104,10 @@ const ProductImages = ({
     const [hasOverflow, setHasOverflow] = useState(false);
     const [isAtTop, setIsAtTop] = useState(true);
     const [isAtBottom, setIsAtBottom] = useState(false);
-    const [isMainProductImage, setIsMainProductImage] = useState(true);
     const [isVideoModalOpen, setIsVideoModalOpen] = useState(false);
     const [currentVideoUrl, setCurrentVideoUrl] = useState("");
 
 
-
-    const findCombinationByImage = (imagePath) => {
-        const imageFilename = imagePath.split("/").pop().split("?")[0];
-        return combinations.find((comb) => comb.image === imageFilename);
-    };
-
-    const checkOverflow = () => {
-        const container = scrollContainerRef.current;
-        if (container) {
-            setHasOverflow(container.scrollHeight > container.clientHeight);
-        }
-    };
 
     useEffect(() => {
         if (errorMessagePI) {
@@ -136,8 +126,6 @@ const ProductImages = ({
             );
         }
     };
-
-    const handleImageError = applyMediaFallback(productImg);
 
     useEffect(() => {
         if (isWishlist) {
@@ -188,8 +176,9 @@ const ProductImages = ({
         return videoId ? `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg` : '';
     };
 
+    const additionalImageUrls = additionalImages.map((img) => resolveMediaUrl(img, "brand")).filter(Boolean);
     const thumbnailImages = [
-        image || productImg,
+        primaryImage,
         ...(video_url ? [{
             type: 'video',
             src: video_url,
@@ -198,12 +187,8 @@ const ProductImages = ({
                 : video_url, // For regular videos, we'll show the video itself as thumbnail
             title: 'Product Video'
         }] : []),
-        ...combinations.map(
-            (comb) => `${process.env.NEXT_PUBLIC_BASE_URL}/media/${comb.image}?type=brand`
-        ),
-        ...additionalImages.map(
-            (img) => `${process.env.NEXT_PUBLIC_BASE_URL}/media/${img}?type=brand`
-        ),
+        ...combinations.map((comb) => resolveMediaUrl(comb.image, "brand")),
+        ...additionalImageUrls,
     ].filter(Boolean);
 
 
@@ -284,13 +269,7 @@ const ProductImages = ({
     const handleThumbnailClick = (selectedImage) => {
         setMainImage(selectedImage);
 
-        const isAdditionalImage = additionalImages.some((img) =>
-            selectedImage.includes(img)
-        );
-        const isMainProductImage = selectedImage === (image || productImg);
-        setIsMainProductImage(isMainProductImage);
-
-        if (isMainProductImage) {
+        if (selectedImage === primaryImage) {
             setSelectedAttributes({});
             setCurrentSourcePricing(sourcePricing);
             setCurrentCombinationStock(Math.max(0, currentStock));
@@ -313,7 +292,7 @@ const ProductImages = ({
             return;
         }
 
-        const combination = findCombinationByImage(selectedImage);
+        const combination = combinations.find((comb) => resolveMediaUrl(comb.image, "brand") === selectedImage);
 
         if (combination) {
             const variationValues = combination.variation.split("-");
@@ -347,12 +326,7 @@ const ProductImages = ({
                 })
             );
             onAttributeSelect(true);
-        } else if (
-            !additionalImages.some(
-                (img) =>
-                    selectedImage.includes(img) || selectedImage === (image || productImg)
-            )
-        ) {
+        } else if (!additionalImageUrls.includes(selectedImage)) {
             setSelectedAttributes({});
             const baseDiscountedPrice = calculateDiscountedPrice(
                 unitPrice,
@@ -386,8 +360,7 @@ const ProductImages = ({
         setErrorMessage("");
 
         if (combination) {
-            const combinationImagePath = `${process.env.NEXT_PUBLIC_BASE_URL}/media/${combination.image}?type=brand`;
-            setMainImage(combinationImagePath);
+            setMainImage(resolveMediaUrl(combination.image, "brand") || primaryImage);
             setCurrentSourcePricing(combination.source_pricing || sourcePricing);
             setCurrentCombinationStock(Math.max(0, combination.stock));
 
@@ -410,7 +383,7 @@ const ProductImages = ({
                 })
             );
         } else {
-            setMainImage(image || productImg);
+            setMainImage(primaryImage);
             setCurrentSourcePricing(sourcePricing);
             setCurrentCombinationStock(Math.max(0, currentStock));
             const baseDiscountedPrice = calculateDiscountedPrice(
@@ -528,17 +501,12 @@ const ProductImages = ({
     }, [currentCombinationStock]);
 
     useEffect(() => {
-        setMainImage(image || productImg);
-    }, [image]);
-
-    useEffect(() => {
-        setCurrentCombinationStock(Math.max(0, currentStock));
-        combinationValidate();
-    }, [currentStock]);
+        setMainImage(primaryImage);
+    }, [primaryImage]);
 
     useEffect(() => {
         combinationValidate();
-    }, [selectedAttributes, quantity, unitPrice, discount, discountType]);
+    }, [currentStock, selectedAttributes, quantity, unitPrice, discount, discountType]);
 
     useEffect(() => {
         const container = scrollContainerRef.current;
@@ -554,10 +522,16 @@ const ProductImages = ({
     }, []);
 
     useEffect(() => {
+        const container = scrollContainerRef.current;
+        if (!container) return;
+
+        const checkOverflow = () => {
+            setHasOverflow(container.scrollHeight > container.clientHeight);
+        };
         checkOverflow();
         window.addEventListener("resize", checkOverflow);
         return () => window.removeEventListener("resize", checkOverflow);
-    }, [thumbnailImages]);
+    }, [showAllImages, thumbnailImages.length]);
 
     const numericRating =
         average_rating === undefined || average_rating === null ? 0 : Number(average_rating);
@@ -794,7 +768,7 @@ const ProductImages = ({
                         </Box>
                     </Grid>
                 )}
-                <Grid item xs={8} md={5}>
+                <Grid item xs={showAllImages ? 8 : 12} md={showAllImages ? 5 : 7}>
                     <Box
                         sx={{
                             height: { xs: 260, sm: 260, lg: 400, xl: 480 },
@@ -804,9 +778,7 @@ const ProductImages = ({
                         width="100%"
                     >
                         {isLargeScreen ? (
-                            <Grid item xs={12} md={12} id="imageMagnifyer">
-                                <ImageZoom image={mainImage} />
-                            </Grid>
+                            <ImageZoom image={mainImage} alt={productName} />
                         ) : (
                             <CardMedia
                                 component="img"
@@ -942,7 +914,7 @@ const ProductImages = ({
                                     )}
                                     {is_show_stock &&
                                         attributeNames.length !== 0 &&
-                                        mainImage !== (image || productImg) && (
+                                        mainImage !== primaryImage && (
                                             <Typography
                                                 variant="body1"
                                                 sx={{

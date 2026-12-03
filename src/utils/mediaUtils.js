@@ -21,6 +21,7 @@ export function handleImageError(fallbackSrc = DEFAULT_PRODUCT_IMAGE) {
 
     target.onerror = null;
     const resolvedFallback = toImageSrc(fallbackSrc);
+    if (resolvedFallback && target.getAttribute("src") === resolvedFallback) return;
     if (!resolvedFallback || target.dataset?.fallbackApplied === "true") {
       target.style.display = "none";
       return;

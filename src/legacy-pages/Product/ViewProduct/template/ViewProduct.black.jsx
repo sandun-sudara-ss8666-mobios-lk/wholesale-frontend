@@ -133,6 +133,11 @@ const ViewProductBlack = ({
         product?.vendor?.id ||
         product?.shop?.vendor_id ||
         null;
+    const recommendationParams = {
+        category_id: categoryId,
+        vendor_id: effectiveVendorId,
+        product_id: productId,
+    };
 
     const accent = themeConfig?.colors?.primary?.main || "#c9a45c";
     const accentDark = themeConfig?.colors?.primary?.dark || accent;
@@ -231,9 +236,9 @@ const ViewProductBlack = ({
                             {product?.category?.name || product?.name}
                         </Typography>
                     </Breadcrumbs>
-                    <Typography sx={{color: accent, fontSize: 12, letterSpacing: "0.32em", textTransform: "uppercase", mb: 1.5}}>
+                    {/* <Typography sx={{color: accent, fontSize: 12, letterSpacing: "0.32em", textTransform: "uppercase", mb: 1.5}}>
                         {product?.category?.name || "Featured Product"}
-                    </Typography>
+                    </Typography> */}
                     <Typography
                         component="h1"
                         sx={{
@@ -268,7 +273,7 @@ const ViewProductBlack = ({
                                 },
                             }}
                         >
-                            <ProductImages {...productImageProps} buttons={createButtons()}/>
+                            <ProductImages key={product.id} {...productImageProps} buttons={createButtons()}/>
                         </Box>
                     </Grid>
 
@@ -377,11 +382,7 @@ const ViewProductBlack = ({
                             title="JUST FOR YOU"
                             limit={getPageLimit()}
                             type="JUST_FOR_YOU"
-                            requestParams={{
-                                category_id: categoryId,
-                                vendor_id: effectiveVendorId,
-                                product_id: productId,
-                            }}
+                            requestParams={recommendationParams}
                             viewAllLink={`/categories/${slug || "default-slug"}/${categoryId || "default-id"}`}
                         />
                     </Box>
@@ -393,11 +394,7 @@ const ViewProductBlack = ({
                             title="RECOMMENDED PRODUCTS"
                             limit={getPageLimit()}
                             type="RECOMMENDED_PRODUCTS"
-                            requestParams={{
-                                category_id: categoryId,
-                                vendor_id: effectiveVendorId,
-                                product_id: productId,
-                            }}
+                            requestParams={recommendationParams}
                             viewAllLink={`/categories/${slug || "default-slug"}/${categoryId || "default-id"}`}
                         />
                     </Box>
