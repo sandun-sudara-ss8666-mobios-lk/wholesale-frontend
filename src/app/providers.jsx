@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect } from "react";
+import { installImageFallback } from "@/utils/installImageFallback";
 import { AppRouterCacheProvider } from "@mui/material-nextjs/v14-appRouter";
 import { Provider } from "react-redux";
 import { PersistGate } from "redux-persist/integration/react";
@@ -15,6 +17,8 @@ import CookieConsent from "@/components/cookie";
 import AppInitializer from "@/components/AppInitializer/AppInitializer";
 
 export default function Providers({ children }) {
+  useEffect(installImageFallback, []);
+
   return (
     <AppRouterCacheProvider>
       <Provider store={store}>

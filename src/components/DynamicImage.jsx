@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react"
 import { Box } from "@mui/material"
 
-const DEFAULT_FALLBACK_SRC = "/Logo.png"
+const DEFAULT_FALLBACK_SRC = "/no-image.png"
 
 const DynamicImage = ({ src, alt, sx = {}, fallbackSrc = DEFAULT_FALLBACK_SRC, onError, ...props }) => {
   const [imageSrc, setImageSrc] = useState(src || fallbackSrc)
