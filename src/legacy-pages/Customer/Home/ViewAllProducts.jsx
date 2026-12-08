@@ -47,9 +47,9 @@ const mergeUniqueProducts = (currentProducts, incomingProducts) => {
   return [...currentProducts, ...uniqueIncomingProducts];
 };
 
-function ViewAllProducts() {
+function ViewAllProducts({ productType } = {}) {
   const { themeConfig } = useThemeConfig();
-  const { type } = useParams(); // Get the type from the URL
+  const { type = productType } = useParams();
   const location = useLocation();
   const { sectionsProps } = useStorefrontData();
 
@@ -110,18 +110,14 @@ function ViewAllProducts() {
       setError(null);
 
       const response = await ProductsService.getProductsList({
-        search: null,
-        shopId: null,
         vendor_id: vendorRequestId,
-        productId: null,
-        type: type, // Use `type` from the URL to filter products
-        page: page.toString(),
+        type,
+        page,
         is_approved: "APPROVED",
         status: "ACTIVE",
         user_id: userId,
-        limit: limit.toString(),
+        limit,
         sort_by: "LATEST",
-        order: null,
       });
 
       if (!response || !response?.data?.data) {

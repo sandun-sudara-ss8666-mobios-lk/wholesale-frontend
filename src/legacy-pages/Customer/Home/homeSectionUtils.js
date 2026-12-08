@@ -86,6 +86,9 @@ export const getProductSectionConfig = (section = {}) => {
     const requestParams = {
         ...(props.requestParams || props.filters || {}),
     };
+    delete requestParams.vendor_id;
+    delete requestParams.vendorId;
+    delete requestParams.shop_id;
 
     let type = explicitType;
 

@@ -1,5 +1,6 @@
 import axios from "axios";
 import { post, hasStoredAccessToken } from "@/lib/api/apiManager.js";
+import store from "@/store/store.js";
 import { getGuestToken } from "../../utils/guestSession.js";
 import {
     getGuestCart,
@@ -77,7 +78,7 @@ class ProductsService {
                                      district = null
                                  }) {
         // Create the request body
-        const requestBody = {};
+        const requestBody = { storefront: true };
 
 
         if (name !== null) requestBody.name = name;
@@ -87,7 +88,13 @@ class ProductsService {
         }
         if (brand_id !== null) requestBody.brand_id = brand_id;
         if (user_id !== null) requestBody.user_id = user_id;
-        if (shop_id !== null) requestBody.shop_id = shop_id;
+        const shopData = store.getState().shop.shopData;
+        const effectiveVendorId = vendor_id ?? vendorId;
+        const currentVendorId = shopData?.id ?? shopData?.vendor_id;
+        const isCurrentShop = effectiveVendorId == null ||
+            String(effectiveVendorId) === String(currentVendorId);
+        const effectiveShopId = shop_id ?? (isCurrentShop ? shopData?.shop?.id : null);
+        if (effectiveShopId != null) requestBody.shop_id = effectiveShopId;
         if (product_id !== null) requestBody.product_id = product_id;
         if (product_type_id !== null) requestBody.product_type_id = product_type_id;
         if (category_id !== null) requestBody.category_id = category_id;
@@ -101,7 +108,6 @@ class ProductsService {
 
         if (startPrice !== null) requestBody.startPrice = startPrice;
         if (endPrice !== null) requestBody.endPrice = endPrice;
-        const effectiveVendorId = vendor_id ?? vendorId;
         if (effectiveVendorId !== null) requestBody.vendor_id = effectiveVendorId;
         if (status !== null) requestBody.status = status;
         if (type !== null) requestBody.type = type;
@@ -135,7 +141,7 @@ class ProductsService {
         limit = null,
     }) {
         // Create the request body
-        const requestBody = {};
+        const requestBody = { storefront: true };
 
         // Only add fields that are not null
         if (product_id !== null) requestBody.product_id = product_id;
