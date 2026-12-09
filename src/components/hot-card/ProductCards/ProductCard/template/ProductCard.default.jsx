@@ -53,14 +53,13 @@ const ProductCardDefault = ({ card, ui, onClick }) => {
                     />
                 )}
 
-                <Box sx={{ display: "flex", justifyContent: "center" }}>
+                <Box onMouseMove={state.trackProductImagePointer} sx={{ ...state.productImageZoomSx, display: "flex", justifyContent: "center" }}>
                     <CardMedia
                         component="img"
                         sx={{
                             height: { xs: 200, sm: 220, lg: 260 },
                             width: "100%",
                             objectFit: "cover",
-                            transition: "transform 0.3s ease-in-out",
                             display: state.isImageLoaded ? "block" : "none",
                         }}
                         onClick={() => handleClick?.()}

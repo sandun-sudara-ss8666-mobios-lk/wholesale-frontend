@@ -15,6 +15,26 @@ import useFormatPrice from "@/hooks/useShopCurrency.js";
 import { productCardPricing } from "@/utils/cardPricing.js";
 import { DEFAULT_PRODUCT_IMAGE, handleImageError as applyMediaFallback, toImageSrc } from "../../../../utils/mediaUtils.js";
 
+const productImageZoomSx = {
+    overflow: "hidden",
+    "@media (hover: hover) and (prefers-reduced-motion: no-preference)": {
+        "& > img": {
+            transformOrigin: "var(--product-zoom-origin, center)",
+            transition: "transform 250ms ease",
+        },
+        "&:hover > img": { transform: "scale(1.12)" },
+    },
+};
+
+function trackProductImagePointer(event) {
+    const frame = event.currentTarget;
+    const bounds = frame.getBoundingClientRect();
+    if (!bounds.width || !bounds.height) return;
+    const x = (event.clientX - bounds.left) / bounds.width * 100;
+    const y = (event.clientY - bounds.top) / bounds.height * 100;
+    frame.style.setProperty("--product-zoom-origin", `${x}% ${y}%`);
+}
+
 const components = {
     default: lazy(() => import("./template/ProductCard.default.jsx")),
     black: lazy(() => import("./template/ProductCard.black.jsx")),
@@ -31,7 +51,6 @@ const normalizeCard = (props) => {
         title: props.productTitle ?? product.name ?? product.title ?? "No Title",
         description: props.productDescription ?? product.short_description ?? "",
         imageSrc: toImageSrc(props.productImg ?? product.thumbnail ?? product.image ?? "", ""),
-        hoverImage: toImageSrc(props.hoverImage ?? product.brand?.image ?? "", ""),
         price: props.price ?? props.currentPrice ?? product.unit_price ?? "",
         currentPrice: props.currentPrice ?? props.price ?? product.unit_price ?? "",
         strikePrice: props.strikePrice ?? props.oldPrice ?? null,
@@ -347,6 +366,8 @@ const ProductCard = ({...props}) => {
     };
 
     const ui = {
+        productImageZoomSx,
+        trackProductImagePointer,
         themeConfig,
         isHovered,
         isInCart,
@@ -361,7 +382,7 @@ const ProductCard = ({...props}) => {
         formattedDiscount: getFormattedDiscount(),
         primaryColor: themeConfig.colors.primary.main,
         primaryLighter: themeConfig?.colors?.primary?.lighter || "#ffffff",
-        displayImageSrc: (isHovered && card.hoverImage) ? card.hoverImage : (card.imageSrc || DEFAULT_PRODUCT_IMAGE),
+        displayImageSrc: card.imageSrc || DEFAULT_PRODUCT_IMAGE,
         handleCloseAlert,
         handleCardClick: () => handleProductClick(),
         handleProductClick,

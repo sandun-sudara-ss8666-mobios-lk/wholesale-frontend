@@ -77,7 +77,9 @@ const ProductCardClassic = ({ card, ui, onClick }) => {
             >
                 {/* Image Section */}
                 <Box
+                    onMouseMove={state.trackProductImagePointer}
                     sx={{
+                        ...state.productImageZoomSx,
                         position: "relative",
                         width: "100%",
                         pt: "92%",
@@ -168,8 +170,6 @@ const ProductCardClassic = ({ card, ui, onClick }) => {
                             objectFit: "contain",
                             p: 2,
                             display: state.isImageLoaded ? "block" : "none",
-                            transition: "transform 0.3s ease",
-                            "&:hover": { transform: "scale(1.05)" },
                         }}
                     />
                 </Box>

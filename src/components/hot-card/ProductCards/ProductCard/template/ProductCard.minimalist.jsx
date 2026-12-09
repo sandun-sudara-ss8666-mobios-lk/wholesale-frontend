@@ -146,7 +146,7 @@ const ProductCardMinimalist = ({ card, ui, onClick }) => {
     const rawPrice = typeof data.price === "object" ? (data.price?.unit_price ?? data.currentPrice) : (data.price ?? data.currentPrice);
     const formattedPrice = formatPrice(rawPrice);
 
-    const rawImage = data.imageSrc || data.hoverImage || "/no-image.png";
+    const rawImage = data.imageSrc || "/no-image.png";
     const image = typeof rawImage === "object" && rawImage?.src ? rawImage.src : (typeof rawImage === "string" ? rawImage : "");
 
     const handleWishlistClick = (e) => {
@@ -212,8 +212,10 @@ const ProductCardMinimalist = ({ card, ui, onClick }) => {
             >
                 {/* Product Image Area */}
                 <Box
+                    onMouseMove={state.trackProductImagePointer}
                     onClick={() => handleClick?.()}
                     sx={{
+                        ...state.productImageZoomSx,
                         position: "relative",
                         width: "100%",
                         height: { xs: 170, sm: 200 },
@@ -302,8 +304,6 @@ const ProductCardMinimalist = ({ card, ui, onClick }) => {
                                 maxHeight: "100%",
                                 maxWidth: "100%",
                                 objectFit: "contain",
-                                transform: isHovered ? "scale(1.06)" : "scale(1)",
-                                transition: "transform 0.35s ease",
                             }}
                         />
                     ) : (

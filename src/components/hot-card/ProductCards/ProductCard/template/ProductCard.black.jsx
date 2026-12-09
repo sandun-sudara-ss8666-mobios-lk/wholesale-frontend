@@ -101,7 +101,7 @@ const ProductCardBlack = ({ card, ui, onClick }) => {
                     cursor: "pointer",
                 }}
             >
-                <Box sx={{ position: "relative", overflow: "hidden", bgcolor: "#222", aspectRatio: "1 / 1" }}>
+                <Box onMouseMove={state.trackProductImagePointer} sx={{ ...state.productImageZoomSx, position: "relative", bgcolor: "#222", aspectRatio: "1 / 1" }}>
                     {badgeText && (
                         <Box
                             sx={{
@@ -176,8 +176,6 @@ const ProductCardBlack = ({ card, ui, onClick }) => {
                             width: "100%",
                             height: "100%",
                             objectFit: "cover",
-                            transition: "transform 0.7s ease",
-                            "&:hover": { transform: "scale(1.05)" },
                         }}
                     />
                 </Box>

@@ -94,7 +94,9 @@ const ProductCardModern = ({ card, ui, onClick }) => {
             >
                 {/* Product Image Stage */}
                 <Box
+                    onMouseMove={state.trackProductImagePointer}
                     sx={{
+                        ...state.productImageZoomSx,
                         position: "relative",
                         width: "100%",
                         pt: { xs: "90%", sm: "85%" },
@@ -216,8 +218,6 @@ const ProductCardModern = ({ card, ui, onClick }) => {
                             objectFit: "contain",
                             p: { xs: 1, sm: 1.5, md: 2.5 },
                             display: state.isImageLoaded ? "block" : "none",
-                            transform: state.isHovered ? "scale(1.08)" : "scale(1)",
-                            transition: "transform 0.4s cubic-bezier(0.16, 1, 0.3, 1)",
                         }}
                     />
                 </Box>

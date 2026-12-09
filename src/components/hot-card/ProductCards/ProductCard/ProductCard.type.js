@@ -63,6 +63,8 @@ export const productCardViewType = PropTypes.shape({
 });
 
 export const productCardUiType = PropTypes.shape({
+    productImageZoomSx: PropTypes.object,
+    trackProductImagePointer: PropTypes.func,
     theme: PropTypes.object,
     themeConfig: PropTypes.object,
     isHovered: PropTypes.bool,

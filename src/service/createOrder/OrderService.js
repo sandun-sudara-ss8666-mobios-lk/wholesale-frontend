@@ -8,75 +8,6 @@ const isTruthyFlag = (value) =>
 
 // Service Class for Product Operations
 class OrderService {
-  static async uploadBankSlip(payload, customAuthToken = null) {
-    let order_id = null;
-    let slip_image = null;
-    let transaction_reference = "";
-    let notes = "";
-    let token = customAuthToken;
-
-    if (payload && (payload instanceof File || payload instanceof Blob)) {
-      slip_image = payload;
-    } else if (payload && typeof payload === "object") {
-      order_id = payload.order_id ?? payload.orderId ?? null;
-      slip_image = payload.slip_image || payload.file || payload.slipImage || null;
-      transaction_reference = payload.transaction_reference ?? payload.transactionReference ?? "";
-      notes = payload.notes ?? "";
-      token = payload.customAuthToken || payload.authToken || payload.guest_token || customAuthToken;
-    }
-
-    if (!slip_image) {
-      throw new Error("No bank slip file provided for upload.");
-    }
-
-    try {
-      const formData = new FormData();
-      if (order_id !== null && order_id !== undefined && String(order_id).trim() !== "") {
-        formData.append("order_id", String(order_id).trim());
-      }
-      if (slip_image instanceof File) {
-        formData.append("slip_image", slip_image, slip_image.name);
-      } else if (slip_image instanceof Blob) {
-        formData.append("slip_image", slip_image, "bank_slip.png");
-      } else {
-        formData.append("slip_image", slip_image);
-      }
-      formData.append(
-        "transaction_reference",
-        transaction_reference ? String(transaction_reference).trim() : ""
-      );
-      formData.append("notes", notes ? String(notes).trim() : "");
-
-      const guestToken = token || getGuestToken();
-      const authToken = hasStoredAccessToken() ? null : guestToken;
-
-      const response = await post({
-        path: "/order/upload-bank-slip",
-        requestBody: formData,
-        isFormData: true,
-        auth: true,
-        authToken: authToken,
-      });
-
-      console.log("Bank Slip Upload Response:", response);
-
-      const responseData = response?.data;
-      if (responseData?.status === false || responseData?.success === false) {
-        throw new Error(responseData?.message || "Failed to upload bank slip.");
-      }
-
-      return responseData;
-    } catch (error) {
-      console.error(
-        "Error uploading bank slip:",
-        error.response || error.message || error
-      );
-      throw error;
-    }
-  }
-
-
-
   static async pushOrderDetails({
     quote_token = null,
     offer_code = null,
@@ -242,43 +173,6 @@ class OrderService {
     } catch (error) {
       console.error(
         "Error fetching Default Address:",
-        error.response || error.message || error
-      );
-      throw error;
-    }
-  }
-
-  static async getDeliveryDistricts() {
-    try {
-      const response = await get({ path: "/koombiyo/districts", auth: false });
-      return {
-        data: Array.isArray(response.data) ? response.data : response.data?.data || [],
-      };
-    } catch (error) {
-      console.error(
-        "Error fetching delivery districts:",
-        error.response || error.message || error
-      );
-      throw error;
-    }
-  }
-
-  static async getDeliveryCities({ district_id = null } = {}) {
-    if (!district_id) {
-      return { data: [] };
-    }
-    
-    try {
-      const response = await get({
-        path: `/koombiyo/cities/${encodeURIComponent(district_id)}`,
-        auth: false,
-      });
-      return {
-        data: Array.isArray(response.data) ? response.data : response.data?.data || [],
-      };
-    } catch (error) {
-      console.error(
-        "Error fetching delivery cities:",
         error.response || error.message || error
       );
       throw error;
