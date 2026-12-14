@@ -75,7 +75,6 @@ function Landing() {
                 name: searchQuery == "" ? null : searchQuery,
                 brand_id: null,
                 shop_id: shopId,
-                product_type_id: null,
                 category_id: selectedCategory.id,
                 sub_category_id: selectedSubCategory.id,
                 vendor_id: vendorId,
@@ -486,7 +485,6 @@ function Landing() {
                                             }
                                             productDescription={product.short_description || ""}
                                             productTitle={product.name || "No Title"} // Use "No Title" if product name is unavailable
-                                            // productType={product?.product_type?.name}
                                             price={calculateDiscountedPrice(
                                                 product.unit_price,
                                                 product.discount_type,
@@ -510,7 +508,6 @@ function Landing() {
                                             isNewProduct={product.is_new_product}
                                             BadgeLable={product.badge_label}
                                             verified={product.shop?.vendor?.is_verified === "Y" ? true : false}
-                                            productType={product.product_type?.name || "Physical"}
                                             vendorId={vendorId}
                                         />
                                     </Grid>

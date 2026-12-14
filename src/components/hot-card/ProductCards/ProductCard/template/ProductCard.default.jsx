@@ -90,7 +90,7 @@ const ProductCardDefault = ({ card, ui, onClick }) => {
                     {/* hover actions managed in index */}
                 </Box>
 
-                <Box sx={{ position: "absolute", top: data.productType !== "Service" ? { xs: 100, lg: 160 } : { xs: 140, lg: 200 }, right: { xs: 7, md: 7 } }}>
+                <Box sx={{ position: "absolute", top: { xs: 100, lg: 160 }, right: { xs: 7, md: 7 } }}>
                     <Fab
                         aria-label="Add to favorites"
                         onClick={state.handleWishListToggle}
@@ -100,17 +100,15 @@ const ProductCardDefault = ({ card, ui, onClick }) => {
                     </Fab>
                 </Box>
 
-                {data.productType !== "Service" && (
-                    <Box sx={{ position: "absolute", top: { xs: 140, lg: 200 }, right: 8 }}>
-                        <Fab
-                            aria-label="Add to cart"
-                            onClick={() => state.handleQuickViewOpen?.("cart")}
-                            sx={{ boxShadow: "none", width: "35px", height: "35px", backgroundColor: themeConfig?.colors?.background?.neutral || "#F3F3F3", "&:hover": { backgroundColor: themeConfig?.colors?.background?.neutral || "#F2F2F2" } }}
-                        >
-                            {state.isInCart ? <ShoppingCartIcon size={20} style={{ color: themeConfig?.colors?.text?.primary || "#000" }} /> : <AddShoppingCartIcon size={20} style={{ color: themeConfig?.colors?.text?.primary || "#000" }} />}
-                        </Fab>
-                    </Box>
-                )}
+                <Box sx={{ position: "absolute", top: { xs: 140, lg: 200 }, right: 8 }}>
+                    <Fab
+                        aria-label="Add to cart"
+                        onClick={() => state.handleQuickViewOpen?.("cart")}
+                        sx={{ boxShadow: "none", width: "35px", height: "35px", backgroundColor: themeConfig?.colors?.background?.neutral || "#F3F3F3", "&:hover": { backgroundColor: themeConfig?.colors?.background?.neutral || "#F2F2F2" } }}
+                    >
+                        {state.isInCart ? <ShoppingCartIcon size={20} style={{ color: themeConfig?.colors?.text?.primary || "#000" }} /> : <AddShoppingCartIcon size={20} style={{ color: themeConfig?.colors?.text?.primary || "#000" }} />}
+                    </Fab>
+                </Box>
 
                 <CardContent sx={{ p: "8px", backgroundColor: themeConfig?.colors.secondary.main }} onClick={() => handleClick?.()} >
                     {state.isTitleTruncated ? (

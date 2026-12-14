@@ -203,7 +203,6 @@ const ViewProductBlack = ({
     const relatedTags = [
         product?.name,
         product?.category?.name,
-        product?.product_type?.name,
         product?.shop?.name,
     ];
 

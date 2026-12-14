@@ -59,7 +59,6 @@ const normalizeCard = (props) => {
         discountType: props.discount_type ?? product.discount_type ?? "",
         brandName: props.brandName ?? product.brand?.name ?? "",
         shopName: props.shopName ?? product.shop?.name ?? "",
-        productType: props.productType ?? product.product_type?.name ?? "Physical",
         stockCount: props.stockCount ?? product.current_stock,
         soldCount: props.soldCount ?? product.order_count,
         moq: props.moq ?? product.minimum_order_qty,

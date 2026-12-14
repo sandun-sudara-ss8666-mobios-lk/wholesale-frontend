@@ -88,9 +88,6 @@ export const productPropsType = PropTypes.shape({
 		}),
 	}),
 
-	product_type: PropTypes.shape({
-		name: PropTypes.string,
-	}),
 });
 
 export const productsPropsType = PropTypes.arrayOf(productPropsType);

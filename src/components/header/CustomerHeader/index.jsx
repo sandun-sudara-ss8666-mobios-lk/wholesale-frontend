@@ -261,7 +261,6 @@ const Header = ({headerProps}) => {
                 const response = await CategoryService.getCategoryTree({
                     ...(categoryVendorId ? {vendor_id: categoryVendorId} : {}),
                     is_foreign: "N",
-                    product_type: "PHYSICAL",
                     with_priority: "Y",
                 });
 

@@ -15,7 +15,6 @@ class QuotationService {
     name = null,
     brand_id = null,
     shop_id = null,
-    product_type_id = null,
     category_id = null,
     vendor_id = null,
     type = null,
@@ -27,7 +26,6 @@ class QuotationService {
     if (name !== null) requestBody.name = name;
     if (brand_id !== null) requestBody.brand_id = brand_id;
     if (shop_id !== null) requestBody.shop_id = shop_id;
-    if (product_type_id !== null) requestBody.product_type_id = product_type_id;
     if (category_id !== null) requestBody.category_id = category_id;
     if (vendor_id !== null) requestBody.vendor_id = vendor_id;
     if (type !== null) requestBody.type = type;

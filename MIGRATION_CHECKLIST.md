@@ -39,7 +39,6 @@ All original route surfaces have App Router equivalents under `src/app`.
 | Done | `/[shopSlug]/forgot-password` |
 | Done | `/[shopSlug]/reset-password` |
 | Done | `/[shopSlug]/view-all/[type]` |
-| Done | `/[shopSlug]/view-services/[product_type]` |
 | Done | `/[shopSlug]/compaire-products` |
 | Done | `/[shopSlug]/search-products/[categoryId]/[categorySlug]` |
 | Done | `/[shopSlug]/categories/[categorySlug]/[categoryId]` |

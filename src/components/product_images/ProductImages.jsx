@@ -27,7 +27,6 @@ const handleImageError = applyMediaFallback(DEFAULT_PRODUCT_IMAGE);
 const ProductImages = ({
     id,
     productName,
-    productType,
     image,
     description,
     currentPrice,
@@ -889,188 +888,184 @@ const ProductImages = ({
                                 </Box>
                             ))}
                         </Box>
-                        {productType != "Service" && (
-                            <>
-                                <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 2 }}>
-                                    {is_show_stock && attributeNames.length === 0 && (
-                                        <>
-                                            <Typography variant="h6" sx={{ fontWeight: 600 }}>
-                                                Quantity
-                                            </Typography>
-                                            <Typography
-                                                variant="body1"
-                                                sx={{
-                                                    backgroundColor: themeConfig.colors.background.neutral,
-                                                    padding: "4px 12px",
-                                                    borderRadius: "16px",
-                                                    fontWeight: 500,
-                                                    display: "inline-flex",
-                                                    alignItems: "center",
-                                                }}
-                                            >
-                                                {Math.max(0, currentCombinationStock || 0)} items
-                                            </Typography>
-                                        </>
-                                    )}
-                                    {is_show_stock &&
-                                        attributeNames.length !== 0 &&
-                                        mainImage !== primaryImage && (
-                                            <Typography
-                                                variant="body1"
-                                                sx={{
-                                                    backgroundColor: themeConfig.colors.background.neutral,
-                                                    padding: "4px 12px",
-                                                    borderRadius: "16px",
-                                                    fontWeight: 500,
-                                                    display: "inline-flex",
-                                                    alignItems: "center",
-                                                }}
-                                            >
-                                                {Math.max(0, currentCombinationStock || 0)} items
-                                            </Typography>
-                                        )}
-                                </Box>
-                                <Typography sx={{ mb: 2 }}>
-                                    Minimum order quantity ({moq})
-                                </Typography>
-                                <Box
-                                    sx={{
-                                        display: "flex",
-                                        justifyContent: "space-between",
-                                        gap: 2,
-                                        mb: 3,
-                                    }}
-                                >
-                                    <Box
+                        <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 2 }}>
+                            {is_show_stock && attributeNames.length === 0 && (
+                                <>
+                                    <Typography variant="h6" sx={{ fontWeight: 600 }}>
+                                        Quantity
+                                    </Typography>
+                                    <Typography
+                                        variant="body1"
                                         sx={{
+                                            backgroundColor: themeConfig.colors.background.neutral,
+                                            padding: "4px 12px",
+                                            borderRadius: "16px",
+                                            fontWeight: 500,
                                             display: "inline-flex",
                                             alignItems: "center",
-                                            justifyContent: "space-between",
-                                            backgroundColor: themeConfig?.colors?.background?.paper || "#ffffff",
-                                            border: "1.5px solid",
-                                            borderColor: "divider",
-                                            borderRadius: "8px",
-                                            width: { xs: "55%", sm: "45%", md: "42%" },
-                                            minWidth: "135px",
-                                            maxWidth: "165px",
-                                            height: "44px",
-                                            overflow: "hidden",
-                                            boxShadow: "0 1px 4px rgba(0, 0, 0, 0.05)",
                                         }}
                                     >
-                                        <IconButton
-                                            onClick={decrementQuantity}
-                                            disabled={quantity <= (Number(moq) || 1)}
-                                            size="small"
-                                            sx={{
-                                                color: themeConfig?.colors?.text?.primary || "text.primary",
-                                                backgroundColor: themeConfig?.colors?.background?.neutral || "rgba(0, 0, 0, 0.03)",
-                                                width: "40px",
-                                                height: "100%",
-                                                borderRadius: 0,
-                                                "&:hover": {
-                                                    backgroundColor: "rgba(0, 0, 0, 0.08)",
-                                                },
-                                                "&:disabled": {
-                                                    color: "text.disabled",
-                                                    opacity: 0.4,
-                                                },
-                                            }}
-                                        >
-                                            <Remove sx={{ fontSize: 16 }} />
-                                        </IconButton>
+                                        {Math.max(0, currentCombinationStock || 0)} items
+                                    </Typography>
+                                </>
+                            )}
+                            {is_show_stock &&
+                                attributeNames.length !== 0 &&
+                                mainImage !== primaryImage && (
+                                    <Typography
+                                        variant="body1"
+                                        sx={{
+                                            backgroundColor: themeConfig.colors.background.neutral,
+                                            padding: "4px 12px",
+                                            borderRadius: "16px",
+                                            fontWeight: 500,
+                                            display: "inline-flex",
+                                            alignItems: "center",
+                                        }}
+                                    >
+                                        {Math.max(0, currentCombinationStock || 0)} items
+                                    </Typography>
+                                )}
+                        </Box>
+                        <Typography sx={{ mb: 2 }}>
+                            Minimum order quantity ({moq})
+                        </Typography>
+                        <Box
+                            sx={{
+                                display: "flex",
+                                justifyContent: "space-between",
+                                gap: 2,
+                                mb: 3,
+                            }}
+                        >
+                            <Box
+                                sx={{
+                                    display: "inline-flex",
+                                    alignItems: "center",
+                                    justifyContent: "space-between",
+                                    backgroundColor: themeConfig?.colors?.background?.paper || "#ffffff",
+                                    border: "1.5px solid",
+                                    borderColor: "divider",
+                                    borderRadius: "8px",
+                                    width: { xs: "55%", sm: "45%", md: "42%" },
+                                    minWidth: "135px",
+                                    maxWidth: "165px",
+                                    height: "44px",
+                                    overflow: "hidden",
+                                    boxShadow: "0 1px 4px rgba(0, 0, 0, 0.05)",
+                                }}
+                            >
+                                <IconButton
+                                    onClick={decrementQuantity}
+                                    disabled={quantity <= (Number(moq) || 1)}
+                                    size="small"
+                                    sx={{
+                                        color: themeConfig?.colors?.text?.primary || "text.primary",
+                                        backgroundColor: themeConfig?.colors?.background?.neutral || "rgba(0, 0, 0, 0.03)",
+                                        width: "40px",
+                                        height: "100%",
+                                        borderRadius: 0,
+                                        "&:hover": {
+                                            backgroundColor: "rgba(0, 0, 0, 0.08)",
+                                        },
+                                        "&:disabled": {
+                                            color: "text.disabled",
+                                            opacity: 0.4,
+                                        },
+                                    }}
+                                >
+                                    <Remove sx={{ fontSize: 16 }} />
+                                </IconButton>
 
-                                        <Box
-                                            component="input"
-                                            type="number"
-                                            value={quantity}
-                                            onChange={handleQuantityChange}
-                                            onBlur={handleQuantityBlur}
-                                            min={Number(moq) || 1}
-                                            max={Math.min(999, currentCombinationStock || 999)}
-                                            maxLength={3}
-                                            aria-label="Quantity"
-                                            sx={{
-                                                flex: 1,
-                                                width: "100%",
-                                                height: "100%",
-                                                textAlign: "center",
-                                                border: "none",
-                                                borderLeft: "1px solid",
-                                                borderRight: "1px solid",
-                                                borderColor: "divider",
-                                                outline: "none",
-                                                backgroundColor: themeConfig?.colors?.background?.paper || "#ffffff",
-                                                color: themeConfig?.colors?.text?.primary || "text.primary",
-                                                fontSize: "1.05rem",
-                                                fontWeight: 700,
-                                                MozAppearance: "textfield",
-                                                "&::-webkit-outer-spin-button, &::-webkit-inner-spin-button": {
-                                                    WebkitAppearance: "none",
-                                                    margin: 0,
-                                                },
-                                                "&:focus": {
-                                                    backgroundColor: "rgba(0, 0, 0, 0.02)",
-                                                },
-                                            }}
-                                        />
+                                <Box
+                                    component="input"
+                                    type="number"
+                                    value={quantity}
+                                    onChange={handleQuantityChange}
+                                    onBlur={handleQuantityBlur}
+                                    min={Number(moq) || 1}
+                                    max={Math.min(999, currentCombinationStock || 999)}
+                                    maxLength={3}
+                                    aria-label="Quantity"
+                                    sx={{
+                                        flex: 1,
+                                        width: "100%",
+                                        height: "100%",
+                                        textAlign: "center",
+                                        border: "none",
+                                        borderLeft: "1px solid",
+                                        borderRight: "1px solid",
+                                        borderColor: "divider",
+                                        outline: "none",
+                                        backgroundColor: themeConfig?.colors?.background?.paper || "#ffffff",
+                                        color: themeConfig?.colors?.text?.primary || "text.primary",
+                                        fontSize: "1.05rem",
+                                        fontWeight: 700,
+                                        MozAppearance: "textfield",
+                                        "&::-webkit-outer-spin-button, &::-webkit-inner-spin-button": {
+                                            WebkitAppearance: "none",
+                                            margin: 0,
+                                        },
+                                        "&:focus": {
+                                            backgroundColor: "rgba(0, 0, 0, 0.02)",
+                                        },
+                                    }}
+                                />
 
-                                        <IconButton
-                                            onClick={incrementQuantity}
-                                            disabled={quantity >= Math.min(999, currentCombinationStock || 999)}
-                                            size="small"
-                                            sx={{
-                                                color: themeConfig?.colors?.text?.primary || "text.primary",
-                                                backgroundColor: themeConfig?.colors?.background?.neutral || "rgba(0, 0, 0, 0.03)",
-                                                width: "40px",
-                                                height: "100%",
-                                                borderRadius: 0,
-                                                "&:hover": {
-                                                    backgroundColor: "rgba(0, 0, 0, 0.08)",
-                                                },
-                                                "&:disabled": {
-                                                    color: "text.disabled",
-                                                    opacity: 0.4,
-                                                },
-                                            }}
-                                        >
-                                            <Add sx={{ fontSize: 18 }} />
-                                        </IconButton>
-                                    </Box>
-                                    <Box sx={{ display: "flex", gap: 1 }}>
-                                        <Box
-                                            onClick={handleFavoriteClick}
-                                            sx={{
-                                                width: 40,
-                                                height: 40,
-                                                borderRadius: "50%",
-                                                backgroundColor: themeConfig.colors.background.neutral,
-                                                display: "flex",
-                                                alignItems: "center",
-                                                justifyContent: "center",
-                                                cursor: "pointer",
-                                                transition: "all 0.2s ease",
-                                                "&:hover": {
-                                                    transform: "scale(1.1)",
-                                                },
-                                            }}
-                                        >
-                                            <Heart
-                                                size={20}
-                                                style={{
-                                                    color: isFavorite ? theme.palette.primary.main : "gray",
-                                                    fill: isFavorite
-                                                        ? theme.palette.primary.main
-                                                        : "transparent",
-                                                    backgroundColor: "transparent",
-                                                    border: "none",
-                                                }}
-                                            />
-                                        </Box>
-                                    </Box>
+                                <IconButton
+                                    onClick={incrementQuantity}
+                                    disabled={quantity >= Math.min(999, currentCombinationStock || 999)}
+                                    size="small"
+                                    sx={{
+                                        color: themeConfig?.colors?.text?.primary || "text.primary",
+                                        backgroundColor: themeConfig?.colors?.background?.neutral || "rgba(0, 0, 0, 0.03)",
+                                        width: "40px",
+                                        height: "100%",
+                                        borderRadius: 0,
+                                        "&:hover": {
+                                            backgroundColor: "rgba(0, 0, 0, 0.08)",
+                                        },
+                                        "&:disabled": {
+                                            color: "text.disabled",
+                                            opacity: 0.4,
+                                        },
+                                    }}
+                                >
+                                    <Add sx={{ fontSize: 18 }} />
+                                </IconButton>
+                            </Box>
+                            <Box sx={{ display: "flex", gap: 1 }}>
+                                <Box
+                                    onClick={handleFavoriteClick}
+                                    sx={{
+                                        width: 40,
+                                        height: 40,
+                                        borderRadius: "50%",
+                                        backgroundColor: themeConfig.colors.background.neutral,
+                                        display: "flex",
+                                        alignItems: "center",
+                                        justifyContent: "center",
+                                        cursor: "pointer",
+                                        transition: "all 0.2s ease",
+                                        "&:hover": {
+                                            transform: "scale(1.1)",
+                                        },
+                                    }}
+                                >
+                                    <Heart
+                                        size={20}
+                                        style={{
+                                            color: isFavorite ? theme.palette.primary.main : "gray",
+                                            fill: isFavorite
+                                                ? theme.palette.primary.main
+                                                : "transparent",
+                                            backgroundColor: "transparent",
+                                            border: "none",
+                                        }}
+                                    />
                                 </Box>
-                            </>
-                        )}
+                            </Box>
+                        </Box>
                         <Typography
                             color="error"
                             sx={{

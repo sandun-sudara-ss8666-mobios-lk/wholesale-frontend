@@ -184,7 +184,6 @@ function ProductContainerModern({
                                         isNewProduct={product.is_new_product}
                                         BadgeLable={product.badge_label}
                                         verified={product.shop?.vendor?.is_verified === "Y"}
-                                        productType={product.product_type?.name || "Physical"}
                                     />
                                 </Grid>
                             );

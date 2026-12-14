@@ -54,7 +54,6 @@ class ProductsService {
                                      name = null,
                                      brand_id = null,
                                      shop_id = null,
-                                     product_type_id = null,
                                      category_id = null,
                                      product_id = null,
                                      sub_category_id = null,
@@ -70,7 +69,6 @@ class ProductsService {
                                      vendorId = null,
                                      status = null,
                                      type = null,
-                                     product_type = null,
                                      user_id = null,
                                      sort_by = null,
                                      page = null,
@@ -96,7 +94,6 @@ class ProductsService {
         const effectiveShopId = shop_id ?? (isCurrentShop ? shopData?.shop?.id : null);
         if (effectiveShopId != null) requestBody.shop_id = effectiveShopId;
         if (product_id !== null) requestBody.product_id = product_id;
-        if (product_type_id !== null) requestBody.product_type_id = product_type_id;
         if (category_id !== null) requestBody.category_id = category_id;
         if (sub_category_id !== null) requestBody.sub_category_id = sub_category_id;
         if (sub_sub_category_id !== null) requestBody.sub_sub_category_id = sub_sub_category_id;
@@ -111,7 +108,6 @@ class ProductsService {
         if (effectiveVendorId !== null) requestBody.vendor_id = effectiveVendorId;
         if (status !== null) requestBody.status = status;
         if (type !== null) requestBody.type = type;
-        if (product_type !== null) requestBody.product_type= product_type;
 
         if (sort_by !== null) requestBody.sort_by = sort_by;
         if (page !== null) requestBody.page = page;

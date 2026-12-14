@@ -170,7 +170,6 @@ function Categories({
                 const response = await CategoryService.getCategoryTree({
                     vendor_id: activeVendorId,
                     is_foreign: "N",
-                    product_type: "PHYSICAL",
                     with_priority: "Y",
                 });
 

@@ -30,7 +30,6 @@ function ProductCard({
     // eslint-disable-next-line react/prop-types
     price,
     // eslint-disable-next-line react/prop-types
-    productType,
     strikePrice,
     // eslint-disable-next-line react/prop-types
     slug,
@@ -692,15 +691,6 @@ function ProductCard({
                     {/*        <VisibilityIcon />*/}
                     {/*    </Fab> */}
                 </Box>
-                {/* {productType != "Service" && (
-                    <Box sx={{ position: "absolute", top: 8, right: 8 }}>
-                        <Avatar
-                            onClick={handleProductClick}
-                            src={hoverImage}
-                            sx={{ width: "35px", height: "35px", marginTop: "5px" }}
-                        />
-                    </Box>
-                )} */}
 
                 {/* {isQuotationEnable && (
                     <Box
@@ -742,7 +732,7 @@ function ProductCard({
                 <Box
                     sx={{
                         position: "absolute",
-                        top: productType != "Service" ? { xs: 100, lg: 160 } : { xs: 140, lg: 200 },
+                        top: { xs: 100, lg: 160 },
                         right: { xs: 7, md: 7 },
                     }}
                 >
@@ -778,51 +768,49 @@ function ProductCard({
                     </Fab>
                 </Box>
                 {/*Add to cart Fab*/}
-                {productType != "Service" &&
-                    <Box sx={{ position: "absolute", top: { xs: 140, lg: 200 }, right: 8 }}>
-                        {/*<Fab*/}
-                        {/*    aria-label="Add to cart"*/}
-                        {/*    onClick={() => handleQuickViewOpen("cart")}*/}
-                        {/*    sx={{*/}
-                        {/*        boxShadow: "none",*/}
-                        {/*        width: "35px",*/}
-                        {/*        height: "35px",*/}
-                        {/*        backgroundColor: "#F3F3F3",*/}
-                        {/*        "&:hover": {*/}
-                        {/*            backgroundColor: "#F2F2F2",*/}
-                        {/*        },*/}
-                        {/*    }}*/}
-                        {/*>*/}
-                        {/*    <AddShoppingCartIcon size={20} style={{ color: "#000" }} />*/}
-                        {/*</Fab>*/}
-                        <Fab
-                            aria-label="Add to cart"
-                            // onClick={toggleCart}
-                            onClick={() => handleQuickViewOpen('cart')}
-                            sx={{
-                                boxShadow: "none",
-                                width: "35px",
-                                height: "35px",
+                <Box sx={{ position: "absolute", top: { xs: 140, lg: 200 }, right: 8 }}>
+                    {/*<Fab*/}
+                    {/*    aria-label="Add to cart"*/}
+                    {/*    onClick={() => handleQuickViewOpen("cart")}*/}
+                    {/*    sx={{*/}
+                    {/*        boxShadow: "none",*/}
+                    {/*        width: "35px",*/}
+                    {/*        height: "35px",*/}
+                    {/*        backgroundColor: "#F3F3F3",*/}
+                    {/*        "&:hover": {*/}
+                    {/*            backgroundColor: "#F2F2F2",*/}
+                    {/*        },*/}
+                    {/*    }}*/}
+                    {/*>*/}
+                    {/*    <AddShoppingCartIcon size={20} style={{ color: "#000" }} />*/}
+                    {/*</Fab>*/}
+                    <Fab
+                        aria-label="Add to cart"
+                        // onClick={toggleCart}
+                        onClick={() => handleQuickViewOpen('cart')}
+                        sx={{
+                            boxShadow: "none",
+                            width: "35px",
+                            height: "35px",
+                            backgroundColor: themeConfig.colors.background.neutral,
+                            "&:hover": {
                                 backgroundColor: themeConfig.colors.background.neutral,
-                                "&:hover": {
-                                    backgroundColor: themeConfig.colors.background.neutral,
-                                },
-                            }}
-                        >
-                            {isInCart ? (
-                                <ShoppingCartIcon
-                                    size={20}
-                                    style={{ color: themeConfig.colors.text.primary }}
-                                />
-                            ) : (
-                                <AddShoppingCartIcon
-                                    size={20}
-                                    style={{ color: themeConfig.colors.text.primary }}
-                                />
-                            )}
-                        </Fab>
-                    </Box>
-                }
+                            },
+                        }}
+                    >
+                        {isInCart ? (
+                            <ShoppingCartIcon
+                                size={20}
+                                style={{ color: themeConfig.colors.text.primary }}
+                            />
+                        ) : (
+                            <AddShoppingCartIcon
+                                size={20}
+                                style={{ color: themeConfig.colors.text.primary }}
+                            />
+                        )}
+                    </Fab>
+                </Box>
                 {/*BTOB Authorized badge*/}
                 {/* <Box sx={{ position: "absolute", top: { xs: 150, lg: 210 }, left: 8 }}>
           <img

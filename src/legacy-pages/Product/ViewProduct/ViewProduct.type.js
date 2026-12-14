@@ -18,7 +18,6 @@ export const productImagePropsType = PropTypes.shape({
     discountType: PropTypes.string,
     currentPrice: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
     unitPrice: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
-    productType: PropTypes.string,
     product_average_rating: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
     image: PropTypes.string,
     additionalImages: PropTypes.array,

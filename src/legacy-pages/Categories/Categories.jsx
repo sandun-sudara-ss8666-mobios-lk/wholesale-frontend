@@ -568,7 +568,6 @@ function Categories() {
                                             isNewProduct={product.is_new_product}
                                             BadgeLable={product.badge_label}
                                             verified={product.shop?.vendor?.is_verified === "Y" ? true : false}
-                                            productType={product.product_type?.name || "Physical"}
                                             shopName={product.shop?.name || ""}
                                             isQuotationEnable={product.is_quotation_enabled}
                                         />

@@ -414,7 +414,6 @@ const useViewProductController = () => {
         discountType: displayProduct?.discount_type,
         currentPrice: calculatedPrice,
         unitPrice: displayProduct?.unit_price,
-        productType: product?.product_type?.name,
         product_average_rating: product?.average_rating,
         image: resolveMediaUrl(product?.thumbnail, "brand") || DEFAULT_PRODUCT_IMAGE,
         additionalImages: Array.isArray(product?.image) ? product.image.map((img) => img?.name ?? img) : [],

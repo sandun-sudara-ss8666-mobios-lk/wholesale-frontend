@@ -89,10 +89,9 @@ class CategoryService {
         return response.data;
     }
 
-    static async getCategoryTree({is_foreign=null, vendor_id = null, product_type=null, with_priority = null}) { // Added name parameter
+    static async getCategoryTree({is_foreign=null, vendor_id = null, with_priority = null}) { // Added name parameter
         const requestBody = {}; 
         if (vendor_id !== null) requestBody.vendor_id = vendor_id;
-        if (product_type !== null) requestBody.product_type = product_type;
         if (with_priority !== null) requestBody.with_priority = with_priority;
         if (is_foreign !== null) requestBody.is_foreign = is_foreign;
         try {

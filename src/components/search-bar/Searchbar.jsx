@@ -752,7 +752,6 @@ export default Searchbar;
 //                     name: query,
 //                     brand_id: null,
 //                     shop_id: null,
-//                     product_type_id: null,
 //                     category_id: categoryId,
 //                     vendor_id: null,
 //                     type: "SEARCH",

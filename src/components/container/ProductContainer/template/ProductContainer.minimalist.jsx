@@ -160,7 +160,6 @@ function ProductContainerMinimalist({
                                     discountType={product.discount_type || ""}
                                     brandName={product.brand?.name || ""}
                                     shopName={product.shop?.name || ""}
-                                    productType={product.product_type?.name || "Physical"}
                                     stockCount={product.current_stock}
                                     soldCount={product.order_count}
                                     moq={product.minimum_order_qty}

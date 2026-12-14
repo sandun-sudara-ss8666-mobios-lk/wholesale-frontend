@@ -47,9 +47,9 @@ const mergeUniqueProducts = (currentProducts, incomingProducts) => {
   return [...currentProducts, ...uniqueIncomingProducts];
 };
 
-function ViewAllProducts({ productType } = {}) {
+function ViewAllProducts({ collection } = {}) {
   const { themeConfig } = useThemeConfig();
-  const { type = productType } = useParams();
+  const { type = collection } = useParams();
   const location = useLocation();
   const { sectionsProps } = useStorefrontData();
 
@@ -352,7 +352,6 @@ function ViewAllProducts({ productType } = {}) {
                         isQuotationEnable={product.is_quotation_enabled}
                         isNewProduct={product.is_new_product}
                         BadgeLable={product.badge_label}
-                        productType={product.product_type?.name || "Physical"}
                         verified={product.shop?.vendor?.is_verified === "Y" ? true : false}
                       />
                     </Grid>

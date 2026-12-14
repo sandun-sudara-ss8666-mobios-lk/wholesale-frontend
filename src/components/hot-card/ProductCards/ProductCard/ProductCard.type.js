@@ -30,9 +30,7 @@ export const productShape = PropTypes.shape({
     is_quotation_enabled: PropTypes.oneOfType([PropTypes.string, PropTypes.bool]),
     is_new_product: PropTypes.oneOfType([PropTypes.string, PropTypes.bool]),
     badge_label: PropTypes.string,
-    product_type: PropTypes.shape({
-        name: PropTypes.string,
-    }),
+
     isWishList: PropTypes.oneOfType([PropTypes.string, PropTypes.bool]),
 });
 
@@ -47,7 +45,6 @@ export const productCardViewType = PropTypes.shape({
     discountType: PropTypes.string,
     brandName: PropTypes.string,
     shopName: PropTypes.string,
-    productType: PropTypes.string,
     stockCount: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
     soldCount: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
     moq: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
@@ -132,7 +129,6 @@ export const ProductCardTemplateProps = {
     isNewProduct: PropTypes.oneOfType([PropTypes.string, PropTypes.bool]),
     BadgeLable: PropTypes.string,
     verified: PropTypes.bool,
-    productType: PropTypes.string,
     combinationId: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
     isWishlist: PropTypes.oneOfType([PropTypes.string, PropTypes.bool]),
     templateId: PropTypes.number,

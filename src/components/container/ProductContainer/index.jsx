@@ -14,7 +14,7 @@ const components = {
     modern: lazy(() => import("./template/ProductContainer.modern.jsx")),
 };
 
-const normalizeProductType = (type) =>
+const normalizeCollectionName = (type) =>
     String(type || "")
         .trim()
         .replace(/\s+/g, "_")
@@ -37,7 +37,7 @@ const parseRequestParams = (paramsKey) => {
 };
 
 const resolveViewAllLink = ({ viewAllLink, type, shopSlug }) => {
-    const fallbackType = normalizeProductType(type);
+    const fallbackType = normalizeCollectionName(type);
     const fallbackLink = fallbackType ? `/view-all/${fallbackType}` : null;
     const link = viewAllLink || fallbackLink;
 

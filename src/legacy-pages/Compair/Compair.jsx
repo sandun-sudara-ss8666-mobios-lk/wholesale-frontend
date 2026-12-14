@@ -93,7 +93,6 @@ function Compair() {
               price: apiProduct.unit_price,
               description: apiProduct.description || "No description available",
               short_description: apiProduct.short_description || "No short description available",
-              productType: apiProduct.product_type?.name || "Physical",
               specifications: apiProduct.specifications || [],
               category_id: apiProduct.category_id,
               reviews: apiProduct.reviews || [],
@@ -196,7 +195,6 @@ function Compair() {
             price: product.unit_price,
             category_id: product.category_id,
             short_description: product.short_description || "No short description available",
-            productType: product.product_type?.name || "Physical"
           }));
 
           const newSearchResults = [...searchResults];
@@ -251,7 +249,6 @@ function Compair() {
             ...product,
             description: apiProduct.description || "No description available",
             short_description: apiProduct.short_description || "No short description available",
-            productType: apiProduct.product_type?.name || "Physical",
             specifications: apiProduct.specifications || [],
             category_id: apiProduct.category_id,
             reviews: apiProduct.reviews || [],
@@ -534,7 +531,6 @@ function Compair() {
                       isNewProduct={products[index].is_new_product}
                       BadgeLable={products[index].badge_label}
                       verified={products[index].shop?.vendor?.is_verified === "Y" ? true : false}
-                      productType={products[index].productType || "Physical"}
                       productDescription={products[index].short_description || " "}
 
                     />
@@ -544,18 +540,6 @@ function Compair() {
             </TableRow>
           {/* </TableHead> */}
           <TableBody>
-            {/* Product Type */}
-            {/* <TableRow>
-              <TableCell sx={{ fontWeight: 'bold', backgroundColor: themeConfig.colors.background.neutral }}>
-                Product Type
-              </TableCell>
-              {[0, 1, 2].map((index) => (
-                <TableCell key={index}>
-                  {products[index] ? products[index].productType : 'N/A'}
-                </TableCell>
-              ))}
-            </TableRow> */}
-            
             {/* Short Description */}
             <TableRow sx={{ border: `1px solid ${themeConfig.colors.border}` }}>
             <TableCell
