@@ -2,7 +2,7 @@ import axios from "axios";
 import store from "@/store/store.js";
 import { clearUser } from "@/features/userSlice";
 
-const baseUrl = process.env.NEXT_PUBLIC_BASE_URL ;
+const baseUrl = process.env.NEXT_PUBLIC_BASE_URL?.trim();
 
 const api = axios.create({
   baseURL: baseUrl,
@@ -185,6 +185,19 @@ api.interceptors.response.use(
     }
 );
 
+const normalizeApiError = (error) => {
+  const response = error?.response;
+  const message = error?.code === "ERR_NETWORK"
+    ? "Unable to reach the storefront API."
+    : error?.message;
+
+  return {
+    status: response?.status ?? null,
+    message: response?.data?.message || message || "The storefront request failed.",
+    details: response?.data ?? null,
+  };
+};
+
 export const post = async ({ path, requestBody = {}, header = {}, isFormData = false, auth = true, authToken = null }) => {
   try {
     const userData = getStoredUserData();
@@ -213,11 +226,7 @@ export const post = async ({ path, requestBody = {}, header = {}, isFormData = f
 
     return response;
   } catch (error) {
-    return Promise.reject({
-      status: error.response?.status || 500,
-      message: error.response?.data?.message || "An unknown error occurred",
-      details: error.response?.data || null,
-    });
+    throw normalizeApiError(error);
   }
 };
 
@@ -242,11 +251,7 @@ export const get = async ({ path, header = {}, auth = true }) => {
 
     return response;
   } catch (error) {
-    return Promise.reject({
-      status: error.response?.status || 500,
-      message: error.response?.data?.message || "An unknown error occurred",
-      details: error.response?.data || null,
-    });
+    throw normalizeApiError(error);
   }
 };
 
