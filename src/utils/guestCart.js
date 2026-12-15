@@ -610,3 +610,14 @@ export const removeFromGuestCart = (productIdOrOptions, variationId = null) => {
     data: updatedCart,
   };
 };
+
+export function removeOrderedGuestItems(products) {
+  const purchased = new Map(products.map(row => [buildGuestItemId(row.product_id, row.variation_id), Number(row.qty)]));
+  const remaining = getGuestCart().flatMap(row => {
+    const count = purchased.get(buildGuestItemId(row.product_id ?? row.product?.id, row.variation_id ?? row.productAttributeCombination?.id));
+    if (!count) return [row];
+    const quantity = Number(row.quantity ?? row.qty) - count;
+    return quantity > 0 ? [{ ...row, quantity, product: { ...row.product, quantity } }] : [];
+  });
+  saveGuestCart(remaining);
+}

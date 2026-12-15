@@ -1,3 +1,5 @@
+import { CITY, DISTRICT } from "../../utils/constants.js";
+import { getCheckoutContact } from "../../utils/guestSession.js";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form"; // Import useForm from react-hook-form
 import {
@@ -83,6 +85,17 @@ const SectionCard = ({
     {children}
   </Box>
 );
+function resolveSavedCity(address) {
+  if (!address?.city || address.city_id) return address;
+  const name = String(address.city).trim().toLowerCase();
+  const matches = CITY.filter(city => city.name_en.toLowerCase() === name);
+  const city = matches.find(row => row.postcode && row.postcode === String(address.zip_code))
+    || (matches.length === 1 ? matches[0] : null);
+  if (!city) return address;
+  const district = DISTRICT.find(row => row.id === city.district_id);
+  return { ...address, city_id: city.id, district_id: city.district_id, district: district?.name_en };
+}
+
 const AddressForm = ({
   formRef,
   districtOptions = [],
@@ -101,7 +114,7 @@ const AddressForm = ({
 
   const { user: userAllDetails } = useSelector((state) => state.user);
   const shippingAddressForm = useSelector((state) => state.buyNow.shippingFormData?.data);
-  const cartAddress = useSelector((state) => state.confirmAddress?.shippingData)
+  const cartAddress = useSelector((state) => userAllDetails?.id ? state.confirmAddress?.shippingData : null)
   console.log("cart address", cartAddress);
 
   const [addressChange, setAddressChange] = useState(false);
@@ -153,66 +166,67 @@ const AddressForm = ({
     console.log("handle delivery label click ", label);
     setValue("deliveryLabel", label);
     setDeliveryLabel(label);
+    formRef.current.shippingData = { ...formRef.current.shippingData, address_type: label };
   };
 
-  const fetchDefaultAddress = async (userId) => {
-    if (!userId) return;
-    try {
-      const result = await OrderService.getDefaultAddress({
-        user_id: userId
-      });
-      console.log("fetch default address  hsghdgshdgs: ", result.data.billing);
-      setAddress(result.data);
-    } catch (err) {
-      console.error("default address fetching failed : ", err);
-    }
-  }
-
   useEffect(() => {
-    fetchDefaultAddress(userAllDetails?.id);
+    let active = true;
+    setAddress(null);
+    if (userAllDetails?.id) {
+      OrderService.getCheckoutAddresses(userAllDetails.id)
+        .then(({ shipping, billing }) => {
+          if (!active) return;
+          const saved = { shipping: resolveSavedCity(shipping), billing: resolveSavedCity(billing) };
+          setAddress(saved);
+          onShippingDistrictChange?.(saved.shipping);
+          onBillingDistrictChange?.(saved.billing);
+        })
+        .catch(() => { /* Contact fields also work without a saved address. */ });
+    }
+    return () => { active = false; };
   }, [userAllDetails?.id]);
 
   console.log("dhghhdghgd address_type : ", deliveryLabel)
 
   useEffect(() => {
-    // Update shippingFormData when address is fetched
-    if (address) {
-      const shippingData = {
-        f_name: cartAddress?.shipping?.f_name || address.shipping?.contact_name || userAllDetails?.name || "",
-        phone_number: cartAddress?.shipping?.phone_number || address.shipping?.contact_phone || userAllDetails?.phone || "",
-        address: cartAddress?.shipping?.address || address.shipping?.address || "",
-        address_type: deliveryLabel || "",
-        email: cartAddress?.shipping?.email || address.shipping?.email || userAllDetails?.email || "",
-        district: cartAddress?.shipping?.district || address.shipping?.district || address.shipping?.district_name || address.shipping?.district?.name || "",
-        district_id: cartAddress?.shipping?.district_id || address.shipping?.district_id || address.shipping?.district?.district_id || address.shipping?.district?.id || "",
-        city: cartAddress?.shipping?.city || address.shipping?.city || address.shipping?.city_name || address.shipping?.city?.name || "",
-        city_id: cartAddress?.shipping?.city_id || address.shipping?.city_id || address.shipping?.city?.city_id || address.shipping?.city?.id || "",
-        zip_code: cartAddress?.shipping?.zip_code || address.shipping?.zip_code || "",
-      };
-      const billingData = {
-        f_name: cartAddress?.billing?.f_name || address.billing?.contact_name || userAllDetails?.name || "",
-        phone_number: cartAddress?.billing?.phone_number || address.billing?.contact_phone || userAllDetails?.phone || "",
-        address: cartAddress?.billing?.address || address.billing?.address || "",
-        address_type: deliveryLabel || "",
-        email: cartAddress?.billing?.email || address.billing?.email || userAllDetails?.email || "",
-        district: cartAddress?.billing?.district || address.billing?.district || address.billing?.district_name || address.billing?.district?.name || "",
-        district_id: cartAddress?.billing?.district_id || address.billing?.district_id || address.billing?.district?.district_id || address.billing?.district?.id || "",
-        city: cartAddress?.billing?.city || address.billing?.city || address.billing?.city_name || address.billing?.city?.name || "",
-        city_id: cartAddress?.billing?.city_id || address.billing?.city_id || address.billing?.city?.city_id || address.billing?.city?.id || "",
-        zip_code: cartAddress?.billing?.zip_code || address.billing?.zip_code || "",
-      };
+    if (addressChange) return;
+    const contact = getCheckoutContact(userAllDetails);
+    const shippingData = {
+      f_name: contact.name || address?.shipping?.contact_name || "",
+      phone_number: contact.phone || address?.shipping?.contact_phone || "",
+      address: cartAddress?.shipping?.address || address?.shipping?.address || "",
+      address_type: deliveryLabel || "",
+      email: contact.email || address?.shipping?.email || "",
+      district: cartAddress?.shipping?.district || address?.shipping?.district || address?.shipping?.district_name || address?.shipping?.district?.name || "",
+      district_id: cartAddress?.shipping?.district_id || address?.shipping?.district_id || address?.shipping?.district?.district_id || address?.shipping?.district?.id || "",
+      city: cartAddress?.shipping?.city || address?.shipping?.city || address?.shipping?.city_name || address?.shipping?.city?.name || "",
+      city_id: cartAddress?.shipping?.city_id || address?.shipping?.city_id || address?.shipping?.city?.city_id || address?.shipping?.city?.id || "",
+      zip_code: cartAddress?.shipping?.zip_code || address?.shipping?.zip_code || "",
+    };
+    const billingData = {
+      f_name: contact.name || address?.billing?.contact_name || "",
+      phone_number: contact.phone || address?.billing?.contact_phone || "",
+      address: cartAddress?.billing?.address || address?.billing?.address || "",
+      address_type: deliveryLabel || "",
+      email: contact.email || address?.billing?.email || "",
+      district: cartAddress?.billing?.district || address?.billing?.district || address?.billing?.district_name || address?.billing?.district?.name || "",
+      district_id: cartAddress?.billing?.district_id || address?.billing?.district_id || address?.billing?.district?.district_id || address?.billing?.district?.id || "",
+      city: cartAddress?.billing?.city || address?.billing?.city || address?.billing?.city_name || address?.billing?.city?.name || "",
+      city_id: cartAddress?.billing?.city_id || address?.billing?.city_id || address?.billing?.city?.city_id || address?.billing?.city?.id || "",
+      zip_code: cartAddress?.billing?.zip_code || address?.billing?.zip_code || "",
+    };
 
-      setShippingFormData(shippingData);
-      setBillingFormData(billingData);
-      formRef.current = {
-        ...formRef.current,
-        shippingData,
-        billingData,
-      };
-    }
+    setShippingFormData(shippingData);
+    setBillingFormData(billingData);
+    formRef.current = {
+      ...formRef.current,
+      shippingData,
+      billingData,
+    };
   }, [
     address,
-    deliveryLabel,
+    addressChange,
+    userAllDetails?.id,
     cartAddress?.shipping?.f_name,
     cartAddress?.shipping?.phone_number,
     cartAddress?.shipping?.address,
@@ -244,7 +258,6 @@ const AddressForm = ({
   // State for "Same as Shipping" checkbox
   const [sameAsShipping, setSameAsShipping] = useState(false);
   const [createAccount, setCreateAccount] = useState(false);
-  const [saveInformation, setSaveInformation] = useState(false);
   const dispatch = useDispatch();
   // Using useForm with validation schema
   const {
@@ -741,18 +754,6 @@ const AddressForm = ({
     };
   };
 
-  const handleSaveInformationChange = (event) => {
-    const checked = event.target.checked;
-    setSaveInformation(checked);
-    formRef.current = {
-      ...formRef.current,
-      checkoutPreferences: {
-        ...formRef.current?.checkoutPreferences,
-        saveInformation: checked,
-      },
-    };
-  };
-
   const handleSignInClick = () => {
     navigate(`/login`);
   };
@@ -810,7 +811,6 @@ const AddressForm = ({
             <TextField
               fullWidth
               placeholder="Enter your full name"
-              disabled={cartAddress?.shipping?.f_name}
               value={shippingFormData.f_name}
               onChange={(e) => {
                 const onlyLetters = e.target.value.replace(/[^A-Za-z\s]/g, "");
@@ -825,7 +825,7 @@ const AddressForm = ({
             <RequiredLabel>Email Address</RequiredLabel>
             <TextField
               placeholder="Enter your email"
-              disabled={cartAddress?.shipping?.email}
+              disabled={Boolean(userAllDetails?.id)}
               value={shippingFormData.email}
               onChange={handleShippingInputChange("email")}
               fullWidth
@@ -838,7 +838,6 @@ const AddressForm = ({
             <RequiredLabel>Phone Number</RequiredLabel>
             <TextField
               placeholder="Enter your phone number"
-              disabled={cartAddress?.shipping?.phone_number}
               value={shippingFormData.phone_number}
               onChange={handleShippingInputChange("phone_number")}
               fullWidth
@@ -1035,7 +1034,7 @@ const AddressForm = ({
                 const onlyLetters = e.target.value.replace(/[^A-Za-z\s]/g, "");
                 handleBillingInputChange("f_name")({ target: { value: onlyLetters } });
               }}
-              disabled={sameAsShipping || cartAddress?.billing?.f_name}
+              disabled={sameAsShipping}
               sx={inputSx}
               InputProps={{ startAdornment: startAdornment(User) }}
             />
@@ -1047,7 +1046,7 @@ const AddressForm = ({
               placeholder="Enter your email"
               value={billingFormData.email}
               onChange={handleBillingInputChange("email")}
-              disabled={sameAsShipping || cartAddress?.billing?.email}
+              disabled={sameAsShipping}
               fullWidth
               sx={inputSx}
               InputProps={{ startAdornment: startAdornment(Mail) }}
@@ -1061,7 +1060,7 @@ const AddressForm = ({
               type="number"
               value={billingFormData.phone_number}
               onChange={handleBillingInputChange("phone_number")}
-              disabled={sameAsShipping || cartAddress?.billing?.phone_number}
+              disabled={sameAsShipping}
               fullWidth
               sx={inputSx}
               InputProps={{ startAdornment: startAdornment(Phone) }}
@@ -1070,15 +1069,7 @@ const AddressForm = ({
         </Grid>
       </SectionCard>
 
-      {!userAllDetails?.id && (
-        <Box sx={{ px: { xs: 0.25, md: 0.5 } }}>
-          <PreferenceCheckbox
-            checked={saveInformation}
-            onChange={handleSaveInformationChange}
-            label="Save this information for next time"
-          />
-        </Box>
-      )}
+
     </Box>
   );
 };

@@ -1,7 +1,6 @@
 import axios from "axios";
 import { post, hasStoredAccessToken } from "@/lib/api/apiManager.js";
 import store from "@/store/store.js";
-import { getGuestToken } from "../../utils/guestSession.js";
 import {
     getGuestCart,
     saveGuestCart,
@@ -30,15 +29,6 @@ class ProductsService {
                 isServerCart: true,
                 auth: true,
                 authToken: null,
-            };
-        }
-
-        const guestToken = getGuestToken();
-        if (guestToken) {
-            return {
-                isServerCart: true,
-                auth: true,
-                authToken: guestToken,
             };
         }
 

@@ -54,11 +54,30 @@ const vendorCleanTransform = createTransform(
   { whitelist: ["vendor"] }
 );
 
+// Keep a guest receipt available after refresh without retaining its addresses or authorization.
+function stripGuestCheckoutDetails(state) {
+  if (!state) return state;
+  const next = { ...state };
+  for (const key of ["shippingData", "confimationShippingData"]) {
+    const order = state[key];
+    if (!order?.is_guest_account && !order?.guest_token) continue;
+    const { guest_token, billing, shipping, ...receipt } = order;
+    next[key] = { ...receipt, shipping: {
+      contact_name: shipping?.contact_name, email: shipping?.email, contact_phone: shipping?.contact_phone,
+    } };
+  }
+  return next;
+}
+
+const guestReceiptTransform = createTransform(stripGuestCheckoutDetails, stripGuestCheckoutDetails, {
+  whitelist: ["buyNow", "confirmAddress"],
+});
+
 const persistConfig = {
   key: "root",
   storage,
   blacklist: ["search"],
-  transforms: [shopRuntimeCacheTransform, vendorCleanTransform],
+  transforms: [guestReceiptTransform, shopRuntimeCacheTransform, vendorCleanTransform],
 };
 
 

@@ -1,7 +1,6 @@
 import CurrencyBreakdown from "../pricing/CurrencyBreakdown.jsx";
 import { post } from '../../lib/api/apiManager.js';
 import { useShopCurrency } from "@/hooks/useShopCurrency.js";
-import OrderService from "../../service/createOrder/OrderService.js";
 
 import {
   Box,
@@ -27,8 +26,7 @@ import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import { useLocation, useNavigate } from "@/lib/router";
 import Swal from "sweetalert2"; // Import SweetAlert2
 import calculateDiscountedPrice from "../../utils/discount.js";
-import { useDispatch, useSelector } from "react-redux";
-import { setShippingData } from "../../features/buyNowSlice.js";
+import { useSelector } from "react-redux";
 import calculateTaxAmount from "../../utils/taxAmount.js";
 import calculateDiscount from "../../utils/discountAmount.js";
 import { useTheme } from "@emotion/react";
@@ -39,7 +37,6 @@ import PuzzleCaptcha from "../captcha/PuzzleCaptcha.jsx";
 import AuthService from "../../service/auth/AuthService.js";
 import PaymentModal from "./PaymentMethod.jsx";
 import PromotionService from "../../service/promotion/promotionService.js";
-import { clearGuestToken, getGuestToken, saveGuestToken } from "../../utils/guestSession.js";
 import { useCurrentShopSlug } from "../../utils/shopUtils.js";
 
 const DEFAULT_LOCATION = {
@@ -47,62 +44,6 @@ const DEFAULT_LOCATION = {
   district_id: "5",
   city: "Colombo 03",
   city_id: "1838",
-};
-
-const getAuthCheckPayload = (response) => {
-  const payload = response?.data ?? response ?? {};
-  return payload?.data && typeof payload.data === "object"
-    ? payload.data
-    : payload;
-};
-
-const getAuthCheckUserId = (payload) =>
-  payload?.user_id ||
-  payload?.userId ||
-  payload?.customer_id ||
-  payload?.customerId ||
-  payload?.id ||
-  payload?.user?.id ||
-  payload?.customer?.id ||
-  payload?.account?.id ||
-  null;
-
-const getAuthCheckGuestToken = (payload) =>
-  payload?.guest_token ||
-  payload?.guestToken ||
-  payload?.token ||
-  payload?.guest?.guest_token ||
-  payload?.guest?.guestToken ||
-  payload?.guest?.token ||
-  payload?.account?.guest_token ||
-  payload?.account?.guestToken ||
-  null;
-
-const isTruthyFlag = (value) =>
-  value === true ||
-  value === 1 ||
-  ["1", "true", "y", "yes"].includes(String(value).trim().toLowerCase());
-
-const getAuthCheckAccountType = (payload) => {
-  const isGuestAccount = isTruthyFlag(
-    payload?.is_guest_account ??
-    payload?.isGuestAccount ??
-    payload?.guest_account ??
-    payload?.isGuest ??
-    payload?.account?.is_guest_account ??
-    payload?.account?.isGuestAccount
-  );
-
-  const isUserAccount = isTruthyFlag(
-    payload?.is_user_account ??
-    payload?.isUserAccount ??
-    payload?.user_account ??
-    payload?.isUser ??
-    payload?.account?.is_user_account ??
-    payload?.account?.isUserAccount
-  );
-
-  return { isGuestAccount, isUserAccount };
 };
 
 function OrderSummaryCard({ formRef, deliveryOption, checkoutData, isFromViewCart, orderDetails: orderDetailsProp }) {
@@ -115,7 +56,7 @@ function OrderSummaryCard({ formRef, deliveryOption, checkoutData, isFromViewCar
   const { fetchCartDetails } = useCart();
   const theme = useTheme();
   const { themeConfig } = useThemeConfig();
-  const dispatch = useDispatch();
+  const [pendingOrder, setPendingOrder] = useState(null);
   const navigate = useNavigate();
   const shopSlug = useCurrentShopSlug();
   const { user: userAllDetails } = useSelector((state) => state.user);
@@ -145,9 +86,6 @@ function OrderSummaryCard({ formRef, deliveryOption, checkoutData, isFromViewCar
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const [isChecked, setIsChecked] = useState(false);
-  const [shippingId, setShippingId] = useState(null);
-  const [completeAddress, setCompleteAddress] = useState("");
-  const [isAddressLoaded, setIsAddressLoaded] = useState(false);
 
   const handleCheckboxChange = (event) => {
     setIsChecked(event.target.checked);
@@ -180,8 +118,6 @@ function OrderSummaryCard({ formRef, deliveryOption, checkoutData, isFromViewCar
   console.log(" checkout : ", orderData);
 
   // const shippingData = useSelector((state) => state.buyNow?.shippingData);
-  const shippingData = formRef.current?.shippingData || {};
-  const cartAddress = useSelector((state) => state.confirmAddress.shippingData);
 
   console.log("order data in product view : ", orderData);
 
@@ -390,160 +326,20 @@ function OrderSummaryCard({ formRef, deliveryOption, checkoutData, isFromViewCar
   const productDetailsForConfirmation = isCartCheckout ? cartData : orderData;
   const isGuestCheckout = !userAllDetails?.id;
 
-  const getShippingDetails = () => {
-    const shippingData = formRef.current?.shippingData || {};
-    console.log("shipping form data in order summery1 : ", shippingData);
-    const isPickup =
-      deliveryOption === "pick up" ||
-      deliveryOption === "pickup" ||
-      orderData?.deliveryType === "pickup" ||
-      orderData?.deliveryType === "pick up";
-
+  const getAddressDetails = (data = {}) => {
+    const pickup = quoteShippingMethod !== "DELIVERY";
     return {
-      contact_name:
-        cartAddress?.shipping?.f_name ||
-        shippingData?.f_name ||
-        userAllDetails?.name ||
-        shippingAddressForm?.contact_name ||
-        completeAddress?.shipping?.contact_name ||
-        "",
-      contact_phone:
-        cartAddress?.shipping?.phone_number ||
-        shippingData?.phone_number ||
-        userAllDetails?.phone ||
-        shippingAddressForm?.contact_phone ||
-        completeAddress?.shipping?.contact_phone ||
-        "",
-      email:
-        cartAddress?.shipping?.email ||
-        shippingData?.email ||
-        userAllDetails?.email ||
-        shippingAddressForm?.email ||
-        completeAddress?.shipping?.email ||
-        "",
-      address_type:
-        shippingData?.address_type ||
-        shippingAddressForm?.address_type ||
-        "Home",
-      country:
-        shippingData?.country ||
-        userAllDetails?.country ||
-        shippingAddressForm?.country ||
-        "Srilanka",
-      district:
-        cartAddress?.shipping?.district ||
-        shippingData?.district ||
-        shippingAddressForm?.district ||
-        completeAddress?.shipping?.district ||
-        DEFAULT_LOCATION.district,
-      district_id:
-        cartAddress?.shipping?.district_id ||
-        shippingData?.district_id ||
-        shippingAddressForm?.district_id ||
-        completeAddress?.shipping?.district_id ||
-        DEFAULT_LOCATION.district_id,
-      city:
-        cartAddress?.shipping?.city ||
-        shippingData?.city ||
-        shippingAddressForm?.city ||
-        completeAddress?.shipping?.city ||
-        DEFAULT_LOCATION.city,
-      city_id:
-        cartAddress?.shipping?.city_id ||
-        shippingData?.city_id ||
-        shippingAddressForm?.city_id ||
-        completeAddress?.shipping?.city_id ||
-        DEFAULT_LOCATION.city_id,
-      zip_code:
-        cartAddress?.shipping?.zip_code ||
-        shippingData?.zip_code ||
-        shippingAddressForm?.zip_code ||
-        completeAddress?.shipping?.zip_code ||
-        (isPickup ? "10000" : ""),
-      address:
-        cartAddress?.shipping?.address ||
-        shippingData?.address ||
-        shippingAddressForm?.address ||
-        completeAddress?.shipping?.address ||
-        (isPickup ? "Store Pick Up" : ""),
-    };
-  };
-
-  const getBillingDetails = () => {
-    const billingData = formRef.current?.billingData || {};
-    const shippingData = formRef.current?.shippingData || {};
-    console.log("billing data in order summery : ", billingData);
-    const isPickup =
-      deliveryOption === "pick up" ||
-      deliveryOption === "pickup" ||
-      orderData?.deliveryType === "pickup" ||
-      orderData?.deliveryType === "pick up";
-
-    return {
-      contact_name:
-        cartAddress?.billing?.f_name ||
-        userAllDetails?.name ||
-        billingData?.f_name ||
-        shippingData?.f_name ||
-        cartAddress?.shipping?.f_name ||
-        completeAddress?.billing?.contact_name ||
-        "",
-      contact_phone:
-        cartAddress?.billing?.phone_number ||
-        billingData?.phone_number ||
-        userAllDetails?.phone ||
-        shippingData?.phone_number ||
-        cartAddress?.shipping?.phone_number ||
-        completeAddress?.billing?.contact_phone ||
-        "",
-      email:
-        cartAddress?.billing?.email ||
-        billingData?.email ||
-        userAllDetails?.email ||
-        shippingData?.email ||
-        cartAddress?.shipping?.email ||
-        completeAddress?.billing?.email ||
-        "",
-      address_type: "Home",
-      country: "Sri Lanka",
-      district:
-        cartAddress?.billing?.district ||
-        billingData?.district ||
-        shippingData?.district ||
-        completeAddress?.billing?.district ||
-        DEFAULT_LOCATION.district,
-      district_id:
-        cartAddress?.billing?.district_id ||
-        billingData?.district_id ||
-        shippingData?.district_id ||
-        completeAddress?.billing?.district_id ||
-        DEFAULT_LOCATION.district_id,
-      city:
-        cartAddress?.billing?.city ||
-        billingData?.city ||
-        shippingData?.city ||
-        completeAddress?.billing?.city ||
-        DEFAULT_LOCATION.city,
-      city_id:
-        cartAddress?.billing?.city_id ||
-        billingData?.city_id ||
-        shippingData?.city_id ||
-        completeAddress?.billing?.city_id ||
-        DEFAULT_LOCATION.city_id,
-      zip_code:
-        cartAddress?.billing?.zip_code ||
-        billingData?.zip_code ||
-        shippingData?.zip_code ||
-        cartAddress?.shipping?.zip_code ||
-        completeAddress?.billing?.zip_code ||
-        (isPickup ? "10000" : ""),
-      address:
-        cartAddress?.billing?.address ||
-        billingData?.address ||
-        shippingData?.address ||
-        cartAddress?.shipping?.address ||
-        completeAddress?.billing?.address ||
-        (isPickup ? "Store Pick Up" : ""),
+      contact_name: data.f_name || "",
+      contact_phone: data.phone_number || "",
+      email: data.email || "",
+      address_type: data.address_type || "Home",
+      country: data.country || "Sri Lanka",
+      district: data.district || (pickup ? DEFAULT_LOCATION.district : ""),
+      district_id: data.district_id || (pickup ? DEFAULT_LOCATION.district_id : ""),
+      city: data.city || (pickup ? DEFAULT_LOCATION.city : ""),
+      city_id: data.city_id || (pickup ? DEFAULT_LOCATION.city_id : ""),
+      zip_code: data.zip_code || (pickup ? "10000" : ""),
+      address: data.address || (pickup ? "Store Pick Up" : ""),
     };
   };
 
@@ -673,26 +469,6 @@ function OrderSummaryCard({ formRef, deliveryOption, checkoutData, isFromViewCar
   useEffect(() => {
     console.log("radio button", deliveryOption);
   }, [deliveryOption]);
-  useEffect(() => {
-    const fetchDefaultAddress = async () => {
-      if (userAllDetails?.id && !isAddressLoaded) {
-        try {
-          const result = await OrderService.getDefaultAddress({
-            user_id: userAllDetails?.id,
-          });
-
-          setCompleteAddress(result?.data);
-          setShippingId(result?.data.shipping.id);
-          setIsAddressLoaded(true);
-        } catch (err) {
-          setIsAddressLoaded(true);
-        }
-      }
-    };
-
-    fetchDefaultAddress();
-  }, [userAllDetails?.id]);
-
   const handlePayment = async () => {
     if (!serverQuote || quoteError) {
       Toast.fire({ icon: 'error', title: quoteError || 'Please wait for the checkout total.' });
@@ -700,8 +476,8 @@ function OrderSummaryCard({ formRef, deliveryOption, checkoutData, isFromViewCar
     }
     console.log("formRef data:", formRef);
     console.log("formRef summary:", formRef_captcha);
-    const shippindDetails = getShippingDetails();
-    const billingDetails = getBillingDetails();
+    const shippindDetails = getAddressDetails(formRef.current?.shippingData);
+    const billingDetails = getAddressDetails(formRef.current?.billingData);
     const checkoutPreferences = formRef.current?.checkoutPreferences || {};
     const customerDetails = {
       name: (
@@ -744,92 +520,6 @@ function OrderSummaryCard({ formRef, deliveryOption, checkoutData, isFromViewCar
     }
 
     try {
-      const loggedInUserId = userAllDetails?.id || null;
-      const userTypeResponse = loggedInUserId
-        ? null
-        : await AuthService.getUserType(customerDetails);
-      console.log("User Type Response:", userTypeResponse);
-      const authCheckPayload = getAuthCheckPayload(userTypeResponse);
-      console.log("Auth Check Payload:", authCheckPayload);
-      const { isGuestAccount, isUserAccount } = getAuthCheckAccountType(authCheckPayload);
-      const checkedUserId = loggedInUserId || getAuthCheckUserId(authCheckPayload);
-      let guestToken = getAuthCheckGuestToken(authCheckPayload) || getGuestToken();
-      let shouldUseUserAccount = Boolean(loggedInUserId) || (isUserAccount || (!isGuestAccount && Boolean(checkedUserId)));
-      let shouldUseGuestAccount = !shouldUseUserAccount && (isGuestAccount || Boolean(guestToken));
-
-      if (shouldUseUserAccount) {
-        if (!checkedUserId) {
-          const accountChoice = await Swal.fire({
-            icon: "info",
-            title: "You already have a user account",
-            text: "Please log in to continue with your user account, or continue as a guest.",
-            showCancelButton: true,
-            confirmButtonText: "Continue as guest",
-            cancelButtonText: "Go to login",
-            reverseButtons: true,
-            allowOutsideClick: false,
-          });
-
-          if (accountChoice.isDismissed) {
-            navigate(`/login`);
-            return;
-          }
-
-          if (!guestToken) {
-            guestToken = getGuestToken();
-          }
-          if (!guestToken) {
-            const guestUserResponse = await AuthService.createGuestUser(customerDetails);
-            const guestUserPayload = getAuthCheckPayload(guestUserResponse);
-            guestToken = getAuthCheckGuestToken(guestUserPayload);
-          }
-          shouldUseUserAccount = false;
-          shouldUseGuestAccount = Boolean(guestToken);
-        }
-        if (shouldUseUserAccount) {
-          clearGuestToken();
-        }
-      }
-
-      if (shouldUseGuestAccount) {
-        if (!guestToken) {
-          guestToken = getGuestToken();
-        }
-        if (!guestToken) {
-          const guestUserResponse = await AuthService.createGuestUser(customerDetails);
-          const guestUserPayload = getAuthCheckPayload(guestUserResponse);
-          guestToken = getAuthCheckGuestToken(guestUserPayload);
-        }
-
-        if (!guestToken) {
-          Toast.fire({
-            icon: "error",
-            title: "Guest account token is missing. Please try again.",
-          });
-          return;
-        }
-        saveGuestToken(guestToken);
-      } else if (!shouldUseUserAccount) {
-        if (!guestToken) {
-          guestToken = getGuestToken();
-        }
-        if (!guestToken) {
-          const guestUserResponse = await AuthService.createGuestUser(customerDetails);
-          const guestUserPayload = getAuthCheckPayload(guestUserResponse);
-          guestToken = getAuthCheckGuestToken(guestUserPayload);
-        }
-        if (guestToken) {
-          shouldUseGuestAccount = true;
-          saveGuestToken(guestToken);
-        } else {
-          Toast.fire({
-            icon: "error",
-            title: "Unable to verify account type. Please try again.",
-          });
-          return;
-        }
-      }
-
       const isCaptchaValid = Boolean(
         isCaptchaSolved ||
         formRef_captcha.current?.isVerified ||
@@ -860,7 +550,7 @@ function OrderSummaryCard({ formRef, deliveryOption, checkoutData, isFromViewCar
         if (isChecked) {
           try {
             let defaultAddressValue = "N";
-            let isAddressSave = isGuestCheckout && checkoutPreferences.saveInformation ? "Y" : "N";
+            let isAddressSave = "N";
 
             if (
               orderData?.deliveryType == "delivery" ||
@@ -891,10 +581,9 @@ function OrderSummaryCard({ formRef, deliveryOption, checkoutData, isFromViewCar
 
             const orderDetails = {
               quote_token: serverQuote.quote_token,
-              user_id: shouldUseGuestAccount ? null : checkedUserId || null,
-              guest_token: shouldUseGuestAccount ? guestToken : null,
-              is_guest_account: shouldUseGuestAccount,
-              is_user_account: shouldUseUserAccount,
+              user_id: userAllDetails?.id || null,
+              is_guest_account: isGuestCheckout,
+              is_user_account: !isGuestCheckout,
               create_account: isGuestCheckout && checkoutPreferences.createAccount ? true : null,
               shipping_method: shippingMethod,
               is_default_address: defaultAddressValue,
@@ -914,7 +603,7 @@ function OrderSummaryCard({ formRef, deliveryOption, checkoutData, isFromViewCar
               orderTotal: orderTotal,
             };
 
-            dispatch(setShippingData(orderDetails));
+            setPendingOrder(orderDetails);
 
             const buyNowProductUrl =
               orderData?.product_url ||
@@ -1362,6 +1051,7 @@ function OrderSummaryCard({ formRef, deliveryOption, checkoutData, isFromViewCar
 
       {/* Modal */}
       <PaymentModal
+        order={pendingOrder}
         open={isModalOpen}
         onClose={handleModalClose}
         confirmationDataState={confirmationDataState}

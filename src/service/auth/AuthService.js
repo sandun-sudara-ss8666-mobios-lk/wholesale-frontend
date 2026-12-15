@@ -25,6 +25,7 @@ class AuthService {
             const response = await post({
                 path: "/auth/check",
                 requestBody: {
+                    checkout: true,
                     name: name,
                     email: email,
                     phone: phone,

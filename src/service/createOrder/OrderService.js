@@ -1,5 +1,4 @@
-import { get, hasStoredAccessToken, post } from "@/lib/api/apiManager.js";
-import { getGuestToken } from "../../utils/guestSession.js";
+import { get, post } from "@/lib/api/apiManager.js";
 
 const isTruthyFlag = (value) =>
   value === true ||
@@ -56,14 +55,11 @@ class OrderService {
     if (bank_details_id !== null) requestBody.bank_details_id = bank_details_id;
 
     try {
-      const guestToken = guest_token || getGuestToken();
-      const shouldUseGuestAuth =
-        isTruthyFlag(is_guest_account) || (!user_id && !hasStoredAccessToken() && Boolean(guestToken));
       const response = await post({
         path: "/order/create",
         requestBody,
         auth: true,
-        authToken: shouldUseGuestAuth ? guestToken : null,
+        authToken: isTruthyFlag(is_guest_account) ? guest_token : null,
       });
       // console.log("Order Create Response:", response.data);
       return response.data;
@@ -158,6 +154,17 @@ class OrderService {
       );
       throw error;
     }
+  }
+
+  static async getCheckoutAddresses(userId) {
+    const response = await post({ path: "/user-address/list", requestBody: { user_id: userId } });
+    const rows = [...(response.data?.data || [])].sort((a, b) => b.id - a.id);
+    const shippingRows = rows.filter(row => row.type === "SHIPPING");
+    const shipping = shippingRows.find(row => row.is_default === "Y") || shippingRows[0];
+    const billingRows = rows.filter(row => row.type === "BILLING");
+    const billing = billingRows.find(row => shipping?.group_id && row.group_id === shipping.group_id)
+      || billingRows.find(row => row.is_default === "Y") || billingRows[0];
+    return { shipping, billing };
   }
 
   static async getDefaultAddress({ user_id = null }) {

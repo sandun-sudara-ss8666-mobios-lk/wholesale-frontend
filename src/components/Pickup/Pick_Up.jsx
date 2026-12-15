@@ -1,3 +1,4 @@
+import { getCheckoutContact } from "../../utils/guestSession.js";
 import { useShopCurrency } from "@/hooks/useShopCurrency.js";
 import React, { useEffect, useState } from "react";
 import {
@@ -89,7 +90,6 @@ const ProductCard = ({
 
 
   const { user: userAllDetails } = useSelector((state) => state.user);
-  const cartAddress = useSelector((state) => state.confirmAddress?.shippingData);
   const reduxOrderData = useSelector((state) => state.buyNow?.orderData);
   const reduxSelectedItems = useSelector((state) => state.checkout?.selectedItems);
 
@@ -216,65 +216,26 @@ const ProductCard = ({
     </InputAdornment>
   );
 
-  const [shippingFormData, setShippingFormData] = useState(() => ({
-    f_name:
-      formRef?.current?.shippingData?.f_name ||
-      cartAddress?.shipping?.f_name ||
-      userAllDetails?.name ||
-      "",
-    email:
-      formRef?.current?.shippingData?.email ||
-      cartAddress?.shipping?.email ||
-      userAllDetails?.email ||
-      "",
-    phone_number:
-      formRef?.current?.shippingData?.phone_number ||
-      cartAddress?.shipping?.phone_number ||
-      userAllDetails?.phone ||
-      "",
-  }));
+  const [shippingFormData, setShippingFormData] = useState(() => {
+    const contact = getCheckoutContact(userAllDetails);
+    const current = formRef?.current?.shippingData;
+    return {
+      f_name: current?.f_name ?? contact.name ?? "",
+      email: current?.email ?? contact.email ?? "",
+      phone_number: current?.phone_number ?? contact.phone ?? "",
+    };
+  });
 
   const [createAccount, setCreateAccount] = useState(
     () => Boolean(formRef?.current?.checkoutPreferences?.createAccount)
   );
 
-  useEffect(() => {
-    const nextName =
-      formRef?.current?.shippingData?.f_name ||
-      cartAddress?.shipping?.f_name ||
-      userAllDetails?.name ||
-      "";
-    const nextEmail =
-      formRef?.current?.shippingData?.email ||
-      cartAddress?.shipping?.email ||
-      userAllDetails?.email ||
-      "";
-    const nextPhone =
-      formRef?.current?.shippingData?.phone_number ||
-      cartAddress?.shipping?.phone_number ||
-      userAllDetails?.phone ||
-      "";
-
-    setShippingFormData((prev) => ({
-      f_name: prev.f_name || nextName,
-      email: prev.email || nextEmail,
-      phone_number: prev.phone_number || nextPhone,
-    }));
-  }, [
-    userAllDetails?.name,
-    userAllDetails?.email,
-    userAllDetails?.phone,
-    cartAddress?.shipping?.f_name,
-    cartAddress?.shipping?.email,
-    cartAddress?.shipping?.phone_number,
-  ]);
-
   // Keep formRef synchronized with latest shipping, billing, and checkout preferences
   useEffect(() => {
     if (formRef) {
-      const f_name = shippingFormData.f_name || userAllDetails?.name || "";
-      const email = shippingFormData.email || userAllDetails?.email || "";
-      const phone_number = shippingFormData.phone_number || userAllDetails?.phone || "";
+      const f_name = shippingFormData.f_name;
+      const email = shippingFormData.email;
+      const phone_number = shippingFormData.phone_number;
 
       formRef.current = {
         ...formRef.current,
@@ -283,14 +244,14 @@ const ProductCard = ({
           f_name,
           email,
           phone_number,
-          address: formRef.current?.shippingData?.address || "Store Pick Up",
+          address: "Store Pick Up",
         },
         billingData: {
           ...(formRef.current?.billingData || {}),
           f_name,
           email,
           phone_number,
-          address: formRef.current?.billingData?.address || "Store Pick Up",
+          address: "Store Pick Up",
         },
         checkoutPreferences: {
           ...(formRef.current?.checkoutPreferences || {}),
@@ -419,7 +380,6 @@ const ProductCard = ({
               <TextField
                 fullWidth
                 placeholder="Enter your full name"
-                disabled={Boolean(cartAddress?.shipping?.f_name)}
                 value={shippingFormData.f_name}
                 onChange={(e) => {
                   const onlyLetters = e.target.value.replace(/[^A-Za-z\s]/g, "");
@@ -434,7 +394,7 @@ const ProductCard = ({
               <RequiredLabel>Email Address</RequiredLabel>
               <TextField
                 placeholder="Enter your email"
-                disabled={Boolean(cartAddress?.shipping?.email)}
+                disabled={Boolean(userAllDetails?.id)}
                 value={shippingFormData.email}
                 onChange={handleShippingInputChange("email")}
                 fullWidth
@@ -447,7 +407,6 @@ const ProductCard = ({
               <RequiredLabel>Phone Number</RequiredLabel>
               <TextField
                 placeholder="Enter your phone number"
-                disabled={Boolean(cartAddress?.shipping?.phone_number)}
                 value={shippingFormData.phone_number}
                 onChange={handleShippingInputChange("phone_number")}
                 fullWidth

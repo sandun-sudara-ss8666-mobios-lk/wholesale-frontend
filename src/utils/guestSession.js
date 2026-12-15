@@ -1,22 +1,25 @@
-const GUEST_TOKEN_KEY = "guest_token";
+const CONTACT_KEY = "last_guest_order_contact";
 
-const isBrowser = () => typeof window !== "undefined";
+export function clearGuestToken() {
+  if (typeof window !== "undefined") window.localStorage.removeItem("guest_token");
+}
 
-export const saveGuestToken = (guestToken) => {
-  if (!isBrowser() || !guestToken) return;
-  localStorage.setItem(GUEST_TOKEN_KEY, guestToken);
-};
+export function getCheckoutContact(user) {
+  if (user?.id) return { name: user.name || user.f_name, email: user.email, phone: user.phone };
+  try {
+    clearGuestToken();
+    return JSON.parse(window.localStorage.getItem(CONTACT_KEY)) || {};
+  } catch {
+    return {};
+  }
+}
 
-export const getGuestToken = () => {
-  if (!isBrowser()) return null;
-  return localStorage.getItem(GUEST_TOKEN_KEY);
-};
-
-export const clearGuestToken = () => {
-  if (!isBrowser()) return;
-  localStorage.removeItem(GUEST_TOKEN_KEY);
-};
-
-export const getGuestId = getGuestToken;
-export const getOrCreateGuestId = getGuestToken;
-export const clearGuestId = clearGuestToken;
+export function rememberGuestContact({ contact_name, email, contact_phone }) {
+  try {
+    window.localStorage.setItem(CONTACT_KEY, JSON.stringify({
+      name: contact_name, email, phone: contact_phone,
+    }));
+  } catch {
+    // Storage may be unavailable even after an order succeeds.
+  }
+}
