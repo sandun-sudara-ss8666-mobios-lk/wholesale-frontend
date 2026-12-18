@@ -264,7 +264,15 @@ function Checkout() {
                 gap={5}
             >
                 {deliveryOption === "delivery" ? (
-                    <Box flex={3}>
+                    <Box
+                        flex={3}
+                        sx={{
+                            p: { xs: 1.5, sm: 2 },
+                            border: "1px solid #E2E8F0",
+                            borderRadius: 3,
+                            backgroundColor: "#F8FAFC",
+                        }}
+                    >
                         <AddressForm
                             formRef={formRef}
                             districtOptions={districtOptions}
@@ -275,7 +283,15 @@ function Checkout() {
                         />
                     </Box>
                 ) : (deliveryOption === "pick up" || deliveryOption === "pickup") ? (
-                    <Box flex={3}>
+                    <Box
+                        flex={3}
+                        sx={{
+                            p: { xs: 1.5, sm: 2 },
+                            border: "1px solid #E2E8F0",
+                            borderRadius: 3,
+                            backgroundColor: "#F8FAFC",
+                        }}
+                    >
                         <Pick_Up
                             formRef={formRef}
                             orderDetails={orderDetails}

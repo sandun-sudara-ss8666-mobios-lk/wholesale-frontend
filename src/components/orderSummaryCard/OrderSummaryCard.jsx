@@ -698,11 +698,12 @@ function OrderSummaryCard({ formRef, deliveryOption, checkoutData, isFromViewCar
       sx={{
         maxWidth: "500px",
         borderRadius: "12px",
-        boxShadow: themeConfig.custom.shadow.z1,
+        backgroundColor: "#F8FAFC",
+        boxShadow: "0 4px 16px rgba(15, 23, 42, 0.06)",
         padding: "16px",
         margin: "0 auto",
         fontFamily: "'Roboto', sans-serif",
-        border: `3px solid ${themeConfig.colors.border}`,
+        border: "1px solid #E2E8F0",
       }}
     >
       {quoteError && <Typography color="error" role="alert" sx={{ mb: 2 }}>{quoteError}</Typography>}
